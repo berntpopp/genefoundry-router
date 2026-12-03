@@ -106,7 +106,7 @@ _SKILL_MISS_SUGGESTION = 'Call call_tool(name="skill_<name>") to see the skill\'
 
 # The synthetic meta-tools re-enter the middleware chain for their real target, so the
 # outer pass carries these names; the preflight below skips them (they always resolve).
-_SYNTHETIC = frozenset({"search_tools", "call_tool"})
+_SYNTHETIC = frozenset({"search_tools", "call_tool", "call_tools_batch", "skill"})
 
 
 def _not_found_payload(requested: object = None, nearest: str | None = None) -> dict[str, Any]:

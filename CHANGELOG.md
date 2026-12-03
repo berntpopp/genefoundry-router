@@ -4,6 +4,16 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-03
+
+### Added
+
+- **Zstd-compressed `data_version`-keyed tool cache with optional SQLite WAL & Stale-While-Revalidate (SWR).** `cache_codec.py` and `cache.py` store cached tool results as level-3 zstd-compressed frames with mirror deduplication (eliminating 2× `content`/`structured_content` duplication), reconstruct fresh `ToolResult` objects on every hit (fixing nested-mutation cache poisoning), scope cache keys by backend `data_version`, support optional `SqliteWalStore` persistence, and serve stale entries on transient upstream errors (`stale_ttl`).
+- **Exclusive upstream HTTP `ProxyClient` session pool.** `composition.py` introduces `_UpstreamClientPool` and `_PooledProxyClient` (up to 4 idle initialized sessions per non-community backend, 120 s TTL, closed cleanly on shutdown), reducing local HTTP proxy call latency ~11× while preserving strict per-call isolation and keeping community backends unpooled.
+- **`call_tools_batch` meta-tool.** `batch_tool.py` and `tool_search.py` expose `call_tools_batch` (up to 12 calls per batch, concurrency limit 6, 30 s per-call timeout, failure isolation, full gateway middleware dispatch, and intra-batch build/transcript drift detection) within existing standard/strict/slim catalog token budgets.
+- **Gateway ID coercion, Envelope v1.3 `evidence_state`, and session/batch build-drift guard.** Added `IdCoercionMiddleware` (`id_coercion.py`, coercing mechanical CURIE/variant separators and stamping `_meta.resolved_from`), `EvidenceStateMiddleware` (`evidence_state.py`, stamping `_meta.evidence_state` and `_meta.evidence_note`), and `SessionDriftMiddleware` / `check_batch_drift` (`build_drift.py`, detecting GRCh37↔GRCh38 and transcript-version drift).
+- **BM25 namespace diversity cap for scaled/community catalogs.** `search_expansion.py` adds `apply_namespace_diversity` (active when community backends are mounted or catalog exceeds 400 tools), preserving core catalog rankings byte-identically while preventing decoy flooding.
+
 ## [0.14.21] - 2026-12-03
 
 ### Added

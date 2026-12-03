@@ -34,11 +34,13 @@ import hashlib
 import json
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
+
+from fastmcp.tools.base import Tool
 
 BUILTIN = "builtin"
 BUILTIN_RESOURCE = "tool-expansions.json"
@@ -193,3 +195,31 @@ def _stem(token: str) -> str:
 def stem_text(text: str) -> str:
     """Stem every alphanumeric token in ``text`` (applied to docs AND the query)."""
     return " ".join(_stem(tok) for tok in _WORD_RE.findall(text.lower()))
+
+
+def apply_namespace_diversity(
+    candidates: Sequence[Tool],
+    query: str,
+    limit: int,
+    *,
+    skill_prefix: str = "skill_",
+    max_per_ns: int = 2,
+) -> list[Tool]:
+    """Cap hits per namespace to ``max_per_ns`` unless the query explicitly names that namespace."""
+    q_tokens = set(query.lower().replace("-", "_").split())
+    counts: dict[str, int] = {}
+    selected: list[Tool] = []
+    overflow: list[Tool] = []
+    for tool in candidates:
+        if tool.name.startswith(skill_prefix) or "_" not in tool.name:
+            selected.append(tool)
+            continue
+        ns = tool.name.split("_", 1)[0].lower()
+        if ns in q_tokens or counts.get(ns, 0) < max_per_ns:
+            counts[ns] = counts.get(ns, 0) + 1
+            selected.append(tool)
+        else:
+            overflow.append(tool)
+    if len(selected) < limit:
+        selected.extend(overflow[: limit - len(selected)])
+    return selected

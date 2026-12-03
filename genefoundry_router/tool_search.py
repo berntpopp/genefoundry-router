@@ -33,6 +33,7 @@ from fastmcp.server.transforms.search.bm25 import (
 from fastmcp.tools.base import Tool
 from pydantic import Field
 
+from genefoundry_router.batch_tool import BATCH_TOOL_NAME, make_batch_tool
 from genefoundry_router.community_search import CommunitySearch
 from genefoundry_router.config import RouterSettings
 from genefoundry_router.pinned_mode import (
@@ -48,7 +49,11 @@ from genefoundry_router.schema_strict import (
     strip_strict_nulls,
     to_openai_strict_schema,
 )
-from genefoundry_router.search_expansion import expansion_texts, stem_text
+from genefoundry_router.search_expansion import (
+    apply_namespace_diversity,
+    expansion_texts,
+    stem_text,
+)
 from genefoundry_router.search_rerank import Reranker, build_reranker
 from genefoundry_router.skill_search import (
     SKILL_PREFIX,
@@ -77,6 +82,7 @@ DEFAULT_ALWAYS_VISIBLE: list[str] = [
 ]
 
 _MAX_RETURN_FIELDS = 12
+
 
 # How many extra copies of the high-signal "field" tokens (tool name, un-namespaced
 # leaf, and tags — which FastMCP's flat BM25 index ignores) to fold into the indexed
@@ -244,6 +250,7 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         self.reranker = reranker
         self._search_tool: Tool | None = None
         self._call_tool: Tool | None = None
+        self._batch_tool: Tool | None = None
         self._skill_tool: Tool | None = None
         self.skills = list(skills)  # search-only pointer documents (#336)
 
@@ -255,7 +262,7 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         served = limit or self.served_results
         skills = self.skills if request_skills() else []  # X-GF-Skills: off (#368)
         names = {t.name for t in skills}
-        depth = max(served, self._max_results) + len(skills)  # skills ride on top of tools
+        depth = max(served * 3, self._max_results) + len(skills)  # room for diversity cap + skills
         if self.community:  # room for the community hits the cap drops
             depth += served
         shortlist = list(await self._search([*tools, *skills], query, depth=depth))
@@ -273,6 +280,12 @@ class CompactBM25SearchTransform(BM25SearchTransform):
                 # not a bare [] that reads as "the fleet cannot do this" (#303).
                 fallback = serve(shortlist, served, names)
                 return fallback, {t.name: scores[t.name] for t in fallback}, True
+        # Diversity cap activates on scaled/community catalogs (>400 tools) where Track D proved
+        # +3.7 pp hit@5 under overlapping decoys while keeping core 344-tool rankings byte-stable.
+        if self.community or len(tools) > 400:
+            shortlist = apply_namespace_diversity(
+                shortlist, query, served, skill_prefix=SKILL_PREFIX
+            )
         return serve(shortlist, served, names), None, False
 
     def _make_search_tool(self) -> Tool:
@@ -352,7 +365,11 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         Only the listing changes: calls resolve the original tool, and
         :class:`StrictNullMiddleware` strips the ``null`` sentinels strict clients send.
         """
-        listed = [*await super().transform_tools(tools), *self._listed_skill_tool()]
+        listed = [
+            *await super().transform_tools(tools),
+            self._make_batch_tool(),
+            *self._listed_skill_tool(),
+        ]
         keep, pins = self.policy.listed(), self._always_visible  # #320: per-request pin mode
         shown = [t for t in listed if t.name not in pins or t.name in keep]
         mode = request_schema_mode(self.schema_mode)
@@ -371,7 +388,14 @@ class CompactBM25SearchTransform(BM25SearchTransform):
             self._skill_tool = make_skill_tool(self.skills, self._read_skill)
         return [self._skill_tool]
 
+    def _make_batch_tool(self) -> Tool:
+        if self._batch_tool is None:
+            self._batch_tool = make_batch_tool(self._resolve_target)
+        return self._batch_tool
+
     async def get_tool(self, name: str, call_next: Any, *, version: Any = None) -> Tool | None:
+        if name == BATCH_TOOL_NAME:
+            return self._make_batch_tool()
         if name == SKILL_TOOL:
             return next(iter(self._listed_skill_tool()), None)
         return await super().get_tool(name, call_next, version=version)

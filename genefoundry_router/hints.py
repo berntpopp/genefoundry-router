@@ -29,7 +29,7 @@ from fastmcp.tools.base import ToolResult
 
 log = structlog.get_logger(__name__)
 
-_SYNTHETIC = {"search_tools", "call_tool"}
+_SYNTHETIC = {"search_tools", "call_tool", "call_tools_batch", "skill"}
 # Keys whose string value is a tool reference (GeneFoundry agentic-hints convention).
 # Captures top-level ``fallback_tool`` and each ``next_commands[].tool`` without guessing
 # at free-text fields.
