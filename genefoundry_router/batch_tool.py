@@ -44,6 +44,7 @@ class _CoalesceSpec:
     shared_keys: frozenset[str] = frozenset()
     result_list_key: str = "results"
     keyed_match_field: str | None = None  # match bulk rows by echoed input key (e.g. VEP)
+    max_items: int | None = None  # upstream bulk maxItems cap (chunk if exceeded)
 
 
 _COALESCE_SPECS: dict[str, _CoalesceSpec] = {
@@ -92,7 +93,8 @@ _COALESCE_SPECS: dict[str, _CoalesceSpec] = {
         bulk_list_key="items",
         item_keys=("genome_build", "variant_id"),
         shared_keys=frozenset({"response_mode", "meta_mode", "include_unmet"}),
-        result_list_key="items",
+        result_list_key="results",
+        max_items=10,
     ),
     "hgnc_resolve_symbol": _CoalesceSpec(
         bulk_tool="hgnc_resolve_symbols_batch",
@@ -143,7 +145,7 @@ def _extract_coalesce_parts(
         allowed.add(spec.item_key)
     else:
         allowed.update(spec.item_keys)
-    if any(k not in allowed for k in args):
+    if any(k not in allowed and v is not None for k, v in args.items()):
         return None
     shared = {k: v for k, v in args.items() if k in spec.shared_keys and v is not None}
     if spec.item_key is not None:
@@ -158,6 +160,26 @@ def _extract_coalesce_parts(
             return None
         item_dict[k] = v
     return item_dict, shared
+
+
+def _row_is_ok(row: Any) -> bool:
+    """True when a positional bulk item row represents a resolved, non-error outcome."""
+    if not isinstance(row, dict):
+        return True
+    if (
+        row.get("success") is False
+        or row.get("ok") is False
+        or row.get("found") is False
+        or row.get("unresolved") is True
+        or row.get("ambiguous") is True
+        or bool(row.get("error"))
+        or bool(row.get("error_code"))
+    ):
+        return False
+    # HGNC marks withdrawn entries with obsolete=True & hgnc_id=None (distinct from Mondo's ok=True).
+    return not (
+        row.get("obsolete") is True and row.get("ok") is not True and not row.get("hgnc_id")
+    )
 
 
 def _demux_bulk_payload(
@@ -178,8 +200,6 @@ def _demux_bulk_payload(
 
     def _wrap(row: Any, *, ok: bool = True) -> tuple[bool, dict[str, Any]]:
         meta = {**base_meta, "coalesced_via": spec.bulk_tool}
-        if isinstance(row, dict):
-            return ok, {"success": ok, "result": row, "_meta": meta}
         return ok, {"success": ok, "result": row, "_meta": meta}
 
     if spec.keyed_match_field is not None:
@@ -207,14 +227,7 @@ def _demux_bulk_payload(
 
     if len(rows) != len(item_values):
         return None
-    out = []
-    for row in rows:
-        ok = not (
-            isinstance(row, dict)
-            and (row.get("success") is False or row.get("ok") is False or bool(row.get("error")))
-        )
-        out.append(_wrap(row, ok=ok))
-    return out
+    return [_wrap(row, ok=_row_is_ok(row)) for row in rows]
 
 
 def make_batch_tool(
@@ -338,9 +351,14 @@ def make_batch_tool(
             if len(members) < 2:
                 continue
             spec = _COALESCE_SPECS[single_name]
-            if await resolve_target(ctx, spec.bulk_tool) is not None:
-                coalesce_plans.append((spec, members))
-                coalesced_indices.update(m[0] for m in members)
+            if await resolve_target(ctx, spec.bulk_tool) is None:
+                continue
+            chunk_size = spec.max_items or len(members)
+            for start in range(0, len(members), chunk_size):
+                chunk = members[start : start + chunk_size]
+                if len(chunk) >= 2:
+                    coalesce_plans.append((spec, chunk))
+                    coalesced_indices.update(m[0] for m in chunk)
 
         async def _run_one(
             index: int, name: str, args: dict[str, Any] | None
@@ -422,7 +440,14 @@ def make_batch_tool(
             t0 = time.perf_counter()
             item_values = [m[3] for m in members]
             shared = members[0][4]
-            bulk_args = {**shared, spec.bulk_list_key: item_values}
+            # Keyed bulk endpoints (e.g. VEP) emit rows per submitted duplicate; send unique inputs
+            # once so demuxing never duplicates rows for repeated variants.
+            send_values = (
+                list(dict.fromkeys(item_values))
+                if spec.keyed_match_field is not None
+                else item_values
+            )
+            bulk_args = {**shared, spec.bulk_list_key: send_values}
             try:
                 async with sem:
                     res = await asyncio.wait_for(

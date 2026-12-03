@@ -4,6 +4,16 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-03
+
+### Fixed
+
+- **Composite Dossier backend contracts & reconciliation (`dossiers.py`, `dossier_reconcile.py`).** Fixed `gf_gene_dossier` passing `gene` (not `gene_symbol`) to `gnomad_get_gene_details`, preferring `hgnc_get_gene` so `ensembl_gene_id` is populated and always querying GTEx; fixed `gf_disease_dossier` using `mondo_get_disease` with prefix-grouped `xrefs` dict extraction, guarding `hpo_get_genes_for_disease` to valid HPO CURIEs (`OMIM:`/`ORPHA:`/`DECIPHER:`), and wiring `clingen_search_validity`; fixed `gf_variant_dossier` passing `dataset="gnomad_r2_1"` on `GRCh37`, reading gnomAD `summary.overall_af`/`max_pop_af`, isolating inner subcalls from outer `X-GF-Detail: summary` overrides, and comparing ClinGen vs GenCC validity tiers per-disease rather than raw JSON substrings.
+- **Next-tool hints fleet schema alignment (`next_tools.py`).** Fixed invalid follow-up targets to match live fleet schemas: `civic_get_gene({"gene": ...})` (was nonexistent `civic_search_evidence`), `mavedb_search_score_sets({"targets": [...]})` (was `query`), and `metadome_resolve_transcript({"query": ...})` (was `gene_symbol`).
+- **Batch auto-coalescing real bulk contracts (`batch_tool.py`).** Fixed `autopvs1_get_variants_pvs1_data_bulk` `result_list_key="results"` (was `"items"`) and `max_items=10` chunking, fixed positional error/miss detection (`found: false`, `error_code`, `unresolved`, `ambiguous`, withdrawn HGNC rows while preserving resolved obsolete Mondo rows), deduplicated repeated VEP inputs before keyed bulk calls, and ignored strict-mode `None` optional parameters when grouping.
+- **Cache cold-start `X-GF-Data-Version` singleflight & SQLite WAL SWR (`cache.py`, `cache_codec.py`).** Recomputed version-scoped `store_key` unconditionally after `call_next` and shared results across concurrent singleflight waiters when the backend version changes mid-flight; fixed `SqliteWalStore.get()` to preserve expired rows inside `stale_ttl` on normal misses so SWR survives restarts, pruned past-stale rows on startup, and enforced LRU size/byte limits on WAL-to-RAM promotion.
+- **JSON array distillation (`payload_distill.py`).** Extended `detail="summary"` text-block distillation to JSON arrays without `structured_content` and prevented double-pruning of dossier outputs.
+
 ## [0.16.0] - 2026-12-03
 
 ### Added

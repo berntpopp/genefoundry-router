@@ -354,8 +354,9 @@ def decode_cached_value(blob: bytes, *, stale: bool = False) -> Any:
 class SqliteWalStore:
     """Optional L2 persistent SQLite WAL backing store for zstd cache blobs."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, stale_ttl: int = 0) -> None:
         self.path = Path(path)
+        self._stale_ttl = max(0, int(stale_ttl))
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._conn = sqlite3.connect(str(self.path), check_same_thread=False)
@@ -374,12 +375,21 @@ class SqliteWalStore:
             ")"
         )
         self._conn.execute("CREATE INDEX IF NOT EXISTS idx_tool_cache_ns ON tool_cache(namespace)")
+        self._conn.execute(
+            "DELETE FROM tool_cache WHERE expires_at + ? <= ?",
+            (self._stale_ttl, time.time()),
+        )
         self._conn.commit()
 
     def get(
         self, key: str, *, allow_stale_until: float | None = None
     ) -> tuple[bytes, float, str, str, int] | None:
-        """Return ``(payload, expires_at_wall, tool_name, namespace, size_bytes)`` if present."""
+        """Return ``(payload, expires_at_wall, tool_name, namespace, size_bytes)`` if present.
+
+        Rows past ``expires_at`` but still within ``stale_ttl`` are preserved on normal
+        (``allow_stale_until=None``) lookups so SWR fallback can still serve them if upstream
+        subsequently fails. Rows past ``expires_at + stale_ttl`` are evicted.
+        """
         now = time.time()
         with self._lock:
             row = self._conn.execute(
@@ -390,12 +400,15 @@ class SqliteWalStore:
             if row is None:
                 return None
             payload, exp_wall, tool_name, ns, size_bytes = row
-            cutoff = allow_stale_until if allow_stale_until is not None else now
-            if cutoff > exp_wall and allow_stale_until is None:
+            exp_f = float(exp_wall)
+            if now >= exp_f + self._stale_ttl:
                 self._conn.execute("DELETE FROM tool_cache WHERE cache_key = ?", (key,))
                 self._conn.commit()
                 return None
-            return (bytes(payload), float(exp_wall), str(tool_name), str(ns), int(size_bytes))
+            cutoff = allow_stale_until if allow_stale_until is not None else now
+            if cutoff >= exp_f:
+                return None
+            return (bytes(payload), exp_f, str(tool_name), str(ns), int(size_bytes))
 
     def put(
         self,
@@ -429,9 +442,10 @@ class SqliteWalStore:
             elif namespace is not None:
                 cur = self._conn.execute("DELETE FROM tool_cache WHERE namespace = ?", (namespace,))
             elif tool_name is not None:
+                escaped = tool_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 cur = self._conn.execute(
-                    "DELETE FROM tool_cache WHERE tool_name = ? OR tool_name LIKE ?",
-                    (tool_name, f"%_{tool_name}"),
+                    "DELETE FROM tool_cache WHERE tool_name = ? OR tool_name LIKE ? ESCAPE '\\'",
+                    (tool_name, f"%\\_{escaped}"),
                 )
             else:
                 return 0

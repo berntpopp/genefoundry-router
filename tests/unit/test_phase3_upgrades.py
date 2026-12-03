@@ -215,7 +215,14 @@ async def test_batch_auto_coalescing_positional_keyed_dict_and_fallback() -> Non
         counts["pvs1_bulk"] += 1
         return {
             "success": True,
-            "items": [{"variant_id": it["variant_id"], "pvs1": "VeryStrong"} for it in items],
+            "results": [
+                {
+                    "ok": True,
+                    "input": it,
+                    "data": {"variant_id": it["variant_id"], "pvs1": "VeryStrong"},
+                }
+                for it in items
+            ],
             "_meta": {"source": "autopvs1-link"},
         }
 
@@ -270,8 +277,8 @@ async def test_batch_auto_coalescing_positional_keyed_dict_and_fallback() -> Non
     assert len(data["results"][2]["response"]["result"]) == 2
     assert data["results"][3]["ok"] is False
     # AutoPVS1 coerced chr17:100:G:A -> 17-100-G-A before coalescing
-    assert data["results"][4]["response"]["result"]["variant_id"] == "17-100-G-A"
-    assert data["results"][5]["response"]["result"]["variant_id"] == "17-200-C-T"
+    assert data["results"][4]["response"]["result"]["data"]["variant_id"] == "17-100-G-A"
+    assert data["results"][5]["response"]["result"]["data"]["variant_id"] == "17-200-C-T"
 
 
 @pytest.mark.asyncio

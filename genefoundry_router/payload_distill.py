@@ -23,6 +23,7 @@ from mcp.types import TextContent
 DetailMode = Literal["summary", "full"]
 DETAIL_HEADER = "x-gf-detail"
 _SYNTHETIC = frozenset({"search_tools", "call_tool", "call_tools_batch", "skill"})
+_DOSSIER_TOOLS = frozenset({"gf_variant_dossier", "gf_gene_dossier", "gf_disease_dossier"})
 
 _detail_override: ContextVar[DetailMode | None] = ContextVar("_detail_override", default=None)
 
@@ -196,7 +197,7 @@ def distill_payload(payload: Any, *, detail: DetailMode = "summary") -> tuple[An
     return out, total_omitted
 
 
-def _minify_text_block(block: Any, replacement: dict[str, Any] | None = None) -> Any:
+def _minify_text_block(block: Any, replacement: Any = None) -> Any:
     if not isinstance(block, TextContent):
         return block
     if replacement is not None:
@@ -241,14 +242,14 @@ def distill_tool_result(result: Any, *, detail: DetailMode) -> Any:
         blocks = list(result.content)
         changed_blocks = False
         if len(blocks) == 1 and isinstance(blocks[0], TextContent):
-            replacement = new_sc if (omitted > 0 and isinstance(new_sc, dict)) else None
+            replacement: Any = new_sc if (omitted > 0 and isinstance(new_sc, dict)) else None
             if replacement is None and detail == "summary" and sc is None:
                 text = blocks[0].text
                 if text.lstrip().startswith(("{", "[")):
                     try:
                         parsed = json.loads(text)
                         distilled_parsed, parsed_omitted = distill_payload(parsed, detail="summary")
-                        if parsed_omitted > 0 and isinstance(distilled_parsed, dict):
+                        if parsed_omitted > 0 and isinstance(distilled_parsed, (dict, list)):
                             replacement = distilled_parsed
                     except ValueError:
                         pass
@@ -282,4 +283,8 @@ class PayloadDistillMiddleware(Middleware):
         if name in _SYNTHETIC:
             return await call_next(context)
         result = await call_next(context)
-        return distill_tool_result(result, detail=request_detail_mode(self._default_detail))
+        # Dossier tools own their explicit `detail` parameter; minify without overriding it.
+        effective_detail: DetailMode = (
+            "full" if name in _DOSSIER_TOOLS else request_detail_mode(self._default_detail)
+        )
+        return distill_tool_result(result, detail=effective_detail)
