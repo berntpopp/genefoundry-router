@@ -35,6 +35,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Mapping
+from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -64,6 +65,8 @@ def catalog_entry_sha256(name: str, description: str, params: Mapping[str, str])
 
 def _clean(item: str) -> str:
     """Replace control/format code points (NUL, bidi overrides, …) with spaces."""
+    if item.isascii() and item.isprintable():
+        return _SPACE_RE.sub(" ", item).strip()[:MAX_ITEM_CHARS]
     chars = (" " if unicodedata.category(ch)[0] == "C" else ch for ch in item)
     return _SPACE_RE.sub(" ", "".join(chars)).strip()[:MAX_ITEM_CHARS]
 
@@ -127,3 +130,66 @@ def expansion_texts(source: str, only: tuple[str, ...] = _FIELDS, sep: str = " "
         if parts:
             texts[name] = sep.join(parts)
     return texts
+
+
+# FastMCP's BM25 tokenizer does not stem, so "actionable" never matches a tool whose
+# text says "actionability", "expressed" misses "expression", etc. Conservative,
+# dependency-free suffix stripping (longest suffix first, only when >=4 chars remain);
+# over-stemming is caught by the discoverability benchmark.
+_STEM_SUFFIXES: tuple[str, ...] = (
+    "ization",
+    "isation",
+    "ational",
+    "ousness",
+    "iveness",
+    "fulness",
+    "ability",
+    "ibility",
+    "ation",
+    "ition",
+    "ement",
+    "ance",
+    "ence",
+    "able",
+    "ible",
+    "ical",
+    "ment",
+    "ness",
+    "tion",
+    "sion",
+    "ize",
+    "ise",
+    "ous",
+    "ive",
+    "ful",
+    "ant",
+    "ent",
+    "ity",
+    "ial",
+    "ing",
+    "ion",
+    "ed",
+    "es",
+    "ly",
+    "s",
+    "e",
+)
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+@lru_cache(maxsize=8192)
+def _stem(token: str) -> str:
+    """Conservative suffix-stripping stem so search matches across word forms."""
+    if len(token) <= 4:
+        return token
+    if token.endswith("ies"):
+        return token[:-3] + "y"  # frequencies -> frequency, studies -> study
+    for suffix in _STEM_SUFFIXES:
+        if token.endswith(suffix) and len(token) - len(suffix) >= 4:
+            return token[: -len(suffix)]
+    return token
+
+
+def stem_text(text: str) -> str:
+    """Stem every alphanumeric token in ``text`` (applied to docs AND the query)."""
+    return " ".join(_stem(tok) for tok in _WORD_RE.findall(text.lower()))

@@ -7,7 +7,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from genefoundry_router.schema_strict import strip_strict_nulls, to_openai_strict_schema
+from genefoundry_router.schema_strict import (
+    needs_strict_cleanup,
+    strip_strict_nulls,
+    to_openai_strict_schema,
+)
 
 
 def assert_strict_invariants(node: Any, path: str = "root") -> None:
@@ -207,6 +211,115 @@ def test_strip_strict_nulls_omits_optional_non_nullable_sentinels() -> None:
     }
     cleaned = strip_strict_nulls({"query": "BRCA1", "limit": None, "cursor": None}, schema)
     assert cleaned == {"query": "BRCA1", "cursor": None}
+
+
+def test_strip_strict_nulls_cleans_list_of_dicts_inline_and_ref() -> None:
+    """strip_strict_nulls cleans optional non-nullable None sentinels inside list[dict] params."""
+    schema: dict[str, Any] = {
+        "type": "object",
+        "properties": {
+            "items": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "variant_id": {"type": "string"},
+                        "genome_build": {"type": "string", "default": "hg38"},
+                    },
+                    "required": ["variant_id"],
+                },
+            },
+            "specs": {"type": "array", "items": {"$ref": "#/$defs/SearchBatchSpec"}},
+            "genes": {"type": "array", "items": {"type": "string"}},
+        },
+        "$defs": {
+            "SearchBatchSpec": {
+                "type": "object",
+                "properties": {
+                    "q": {"type": "string"},
+                    "gene": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                    "limit": {"type": "integer", "default": 5},
+                },
+                "required": ["q"],
+            }
+        },
+        "required": ["items"],
+    }
+    assert needs_strict_cleanup({"genes": ["BRCA1", "TP53"]}) is False
+    args = {
+        "items": [{"variant_id": "17-43094464-G-A", "genome_build": None}],
+        "specs": [{"q": "breast cancer", "gene": None, "limit": None}],
+        "genes": ["BRCA1"],
+    }
+    assert needs_strict_cleanup(args) is True
+    assert strip_strict_nulls(args, schema) == {
+        "items": [{"variant_id": "17-43094464-G-A"}],
+        "specs": [{"q": "breast cancer", "gene": None}],
+        "genes": ["BRCA1"],
+    }
+
+
+def test_strip_strict_nulls_unwraps_anyof_ref_object_and_nullable_array() -> None:
+    """anyOf-wrapped $ref objects (e.g. clinpgx_search_records.shape) and nullable list[dict] clean properly."""
+    schema: dict[str, Any] = {
+        "type": "object",
+        "properties": {
+            "entity_type": {"type": "string"},
+            "shape": {"anyOf": [{"$ref": "#/$defs/Shape"}, {"type": "null"}], "default": None},
+            "batch": {
+                "anyOf": [
+                    {"type": "array", "items": {"$ref": "#/$defs/BatchItem"}},
+                    {"type": "null"},
+                ],
+                "default": None,
+            },
+        },
+        "$defs": {
+            "Shape": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "filter": {"type": "object", "additionalProperties": {"type": "array"}},
+                    "sort": {"type": "string"},
+                    "order": {"type": "string", "enum": ["asc", "desc"], "default": "asc"},
+                    "fields": {"type": "array", "items": {"type": "string"}},
+                    "facet": {"type": "string"},
+                },
+            },
+            "BatchItem": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "limit": {"type": "integer", "default": 5},
+                },
+                "required": ["id"],
+            },
+        },
+        "required": ["entity_type"],
+    }
+    args = {
+        "entity_type": "gene",
+        "shape": {
+            "filter": '{"levelOfEvidence": ["1A"]}',
+            "sort": "score",
+            "order": None,
+            "fields": None,
+            "facet": None,
+        },
+        "batch": [{"id": "PA124", "limit": None}],
+    }
+    assert needs_strict_cleanup(args) is True
+    assert strip_strict_nulls(args, schema) == {
+        "entity_type": "gene",
+        "shape": {"filter": {"levelOfEvidence": ["1A"]}, "sort": "score"},
+        "batch": [{"id": "PA124"}],
+    }
+    # Explicit null for the nullable outer union itself is preserved
+    assert strip_strict_nulls({"entity_type": "gene", "shape": None, "batch": None}, schema) == {
+        "entity_type": "gene",
+        "shape": None,
+        "batch": None,
+    }
 
 
 def test_nested_objects_recursively_transformed() -> None:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import json
+from collections.abc import Mapping
 from typing import Any
 
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
@@ -159,20 +160,51 @@ def to_openai_strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
     return copied
 
 
+def _resolve_ref(node: dict[str, Any], defs: Mapping[str, Any]) -> dict[str, Any]:
+    ref = node.get("$ref")
+    if isinstance(ref, str) and ref.startswith(("#/$defs/", "#/definitions/")):
+        target = defs.get(ref.rsplit("/", 1)[-1])
+        if isinstance(target, dict):
+            return target
+    return node
+
+
+def _unwrap_schema(
+    node: dict[str, Any], defs: Mapping[str, Any], key: str
+) -> dict[str, Any] | None:
+    """Resolve ``$ref`` and ``anyOf``/``oneOf`` wrappers to find a schema holding ``key``."""
+    resolved = _resolve_ref(node, defs)
+    if isinstance(resolved.get(key), dict):
+        return resolved
+    for union_key in ("anyOf", "oneOf"):
+        for branch in resolved.get(union_key, ()):
+            if isinstance(branch, dict):
+                sub = _resolve_ref(branch, defs)
+                if isinstance(sub.get(key), dict):
+                    return sub
+    return None
+
+
 def strip_strict_nulls(
-    arguments: dict[str, Any] | None, schema: dict[str, Any] | None
+    arguments: dict[str, Any] | None,
+    schema: dict[str, Any] | None,
+    _defs: Mapping[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """Undo the strict projection on a call: omit ``None`` sentinels for optional
     non-nullable properties and decode JSON-string open maps back into objects."""
     if not arguments or not isinstance(schema, dict):
         return arguments
-    props = schema.get("properties")
-    if not isinstance(props, dict):
+    defs = _defs if _defs is not None else (schema.get("$defs") or schema.get("definitions") or {})
+    obj_schema = _unwrap_schema(schema, defs, "properties")
+    if obj_schema is None:
         return arguments
-    required = set(schema.get("required") or [])
+    props = obj_schema["properties"]
+    required = set(obj_schema.get("required") or [])
     cleaned: dict[str, Any] = {}
     for k, v in arguments.items():
         prop_schema = props.get(k)
+        if isinstance(prop_schema, dict):
+            prop_schema = _resolve_ref(prop_schema, defs)
         if (
             v is None
             and k not in required
@@ -183,7 +215,17 @@ def strip_strict_nulls(
         if isinstance(v, str) and isinstance(prop_schema, dict) and _accepts_open_map(prop_schema):
             v = _decode_json_object(v)
         if isinstance(v, dict) and isinstance(prop_schema, dict):
-            cleaned[k] = strip_strict_nulls(v, prop_schema)
+            cleaned[k] = strip_strict_nulls(v, prop_schema, defs)
+        elif (
+            isinstance(v, list)
+            and isinstance(prop_schema, dict)
+            and (arr_schema := _unwrap_schema(prop_schema, defs, "items")) is not None
+        ):
+            item_schema = arr_schema["items"]
+            cleaned[k] = [
+                strip_strict_nulls(item, item_schema, defs) if isinstance(item, dict) else item
+                for item in v
+            ]
         else:
             cleaned[k] = v
     return cleaned
@@ -196,6 +238,19 @@ def _decode_json_object(value: str) -> Any:
     except ValueError:
         return value
     return decoded if isinstance(decoded, dict) else value
+
+
+def needs_strict_cleanup(arguments: Mapping[str, Any] | None) -> bool:
+    """True if ``arguments`` may hold strict ``None`` sentinels or JSON-string open maps."""
+    if not arguments:
+        return False
+    return any(
+        v is None
+        or isinstance(v, dict)
+        or (isinstance(v, list) and any(isinstance(i, dict) for i in v))
+        or (isinstance(v, str) and v.lstrip().startswith("{"))
+        for v in arguments.values()
+    )
 
 
 class StrictNullMiddleware(Middleware):
@@ -214,11 +269,7 @@ class StrictNullMiddleware(Middleware):
         message = context.message
         arguments = getattr(message, "arguments", None)
         fctx = context.fastmcp_context
-        if (
-            arguments
-            and fctx is not None
-            and any(v is None or isinstance(v, str) for v in arguments.values())
-        ):
+        if fctx is not None and needs_strict_cleanup(arguments):
             tool = await fctx.fastmcp.get_tool(message.name)
             if tool is not None and isinstance(tool.parameters, dict):
                 cleaned = strip_strict_nulls(arguments, tool.parameters)

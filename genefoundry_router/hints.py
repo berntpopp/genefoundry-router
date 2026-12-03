@@ -145,7 +145,7 @@ def rewrite_tool_refs(obj: Any, ns: str, namespaces: set[str], pinned: Collectio
 def _rewrite_block(block: Any, ns: str, namespaces: set[str], pinned: Collection[str] = ()) -> Any:
     """Rewrite tool refs inside a JSON text content block (the channel clients display)."""
     text = getattr(block, "text", None)
-    if not isinstance(text, str):
+    if not isinstance(text, str) or not text.lstrip().startswith(("{", "[")):
         return block
     try:
         parsed = json.loads(text)
@@ -165,6 +165,8 @@ def _rewrite_result(
     new_content = [_rewrite_block(b, ns, namespaces, pinned) for b in result.content]
     if total:
         log.debug("hints_rewritten", namespace=ns, count=total)
+    if all(new is old for new, old in zip(new_content, result.content, strict=True)):
+        return result
     return result.model_copy(update={"content": new_content})
 
 

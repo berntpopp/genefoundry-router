@@ -154,3 +154,34 @@ def test_keyword_carry_over_respects_the_cap() -> None:
     merged = gen.carry_over(new, {"keywords": [f"o{i}" for i in range(30)]})
     assert len(merged["keywords"]) == MAX_ITEMS_PER_FIELD
     assert merged["keywords"][:31] == [*new["keywords"], "o0"] and merged["queries"] == ["q"]
+
+
+def test_clean_ascii_fast_path_matches_unicode_reference() -> None:
+    import re
+    import unicodedata
+
+    from genefoundry_router.search_expansion import _clean
+
+    space_re = re.compile(r"\s+")
+
+    def reference(item: str) -> str:
+        chars = (" " if unicodedata.category(ch)[0] == "C" else ch for ch in item)
+        return space_re.sub(" ", "".join(chars)).strip()[:MAX_ITEM_CHARS]
+
+    samples = [
+        "",
+        "   ",
+        "simple printable ascii 0123456789 !@#$%^&*()",
+        "  collapse   multiple   spaces  ",
+        "tabs\tand\nnewlines\r\nhere",
+        "nul\x00and\x1fdel\x7fcontrols",
+        "a" * MAX_ITEM_CHARS,
+        "b" * (MAX_ITEM_CHARS + 50),
+        "  " + ("word " * 80),
+        "Häufigkeit und Größe",
+        "bidi\u202eoverride\u2066test\u200bzero\ufeffwidth",
+        "αβγ 遺伝子 variant",
+        *[f"x{chr(cp)}y" for cp in range(128)],
+    ]
+    for s in samples:
+        assert _clean(s) == reference(s), f"mismatch for {s!r}"

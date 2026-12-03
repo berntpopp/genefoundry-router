@@ -19,6 +19,7 @@ jobs:
   codeql:
     name: CodeQL
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: ${{ !github.event.repository.private }}
     permissions:
       actions: read
@@ -41,6 +42,7 @@ jobs:
   dependency-review:
     name: Dependency review
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.event_name == 'pull_request'
     permissions:
       contents: read

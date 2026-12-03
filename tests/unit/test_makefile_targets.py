@@ -24,5 +24,9 @@ def test_ci_local_includes_release_control_plane_tests() -> None:
 
 def test_ci_local_gates_skills() -> None:
     text = Path("Makefile").read_text(encoding="utf-8")
-    assert "lint-skills" in text.split("ci-local:", 1)[1].split("##", 1)[0]
+    ci_local_deps = text.split("ci-local:", 1)[1].split("##", 1)[0].split()
+    lint_all_deps = text.split("lint-all:", 1)[1].split("##", 1)[0].split()
+    assert "lint-skills" in ci_local_deps or (
+        "lint-all" in ci_local_deps and "lint-skills" in lint_all_deps
+    )
     assert "scripts/check_skills.py" in text.split("lint-skills:", 1)[1].split("\n\n", 1)[0]

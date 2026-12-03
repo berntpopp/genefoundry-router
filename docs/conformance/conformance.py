@@ -103,10 +103,25 @@ def check_origin(
     headers: dict[str, str],
     allowed_origin: str | None = None,
 ) -> None:
-    """Origin validation (Transport Standard §2.5): a foreign Origin is refused with 403;
-    an allowed one, when the caller names it, is served."""
+    """Origin validation (Transport Standard §2.5): a foreign Origin is refused with 403
+    (both POST and CORS preflight OPTIONS, without ACAO); an allowed one, when the caller
+    names it, is served."""
     foreign = client.post(f"{base}/mcp", json=_INIT, headers={**headers, "Origin": FOREIGN_ORIGIN})
     rep.check("foreign Origin → 403", foreign.status_code == 403, f"got {foreign.status_code}")
+    preflight = client.options(
+        f"{base}/mcp",
+        headers={
+            "Origin": FOREIGN_ORIGIN,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    acao = preflight.headers.get("access-control-allow-origin")
+    rep.check(
+        "OPTIONS /mcp foreign Origin → 403 (no ACAO)",
+        preflight.status_code == 403 and acao is None,
+        f"got {preflight.status_code}"
+        + (f" with Access-Control-Allow-Origin={acao!r}" if acao is not None else ""),
+    )
     if allowed_origin:
         ok = client.post(f"{base}/mcp", json=_INIT, headers={**headers, "Origin": allowed_origin})
         rep.check(
