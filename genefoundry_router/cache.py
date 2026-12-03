@@ -145,11 +145,23 @@ class ToolResponseCache:
 
     def set_backend_version(self, namespace: str, data_version: str | None) -> None:
         """Bind a backend namespace to its current ``data_version`` for automatic invalidation."""
+        cleaned = data_version.strip() if isinstance(data_version, str) else None
         with self._lock:
-            if data_version:
-                self._backend_versions[namespace] = data_version
+            prev = self._backend_versions.get(namespace)
+            if cleaned:
+                if prev == cleaned:
+                    return
+                self._backend_versions[namespace] = cleaned
             else:
+                if prev is None:
+                    return
                 self._backend_versions.pop(namespace, None)
+        log.info(
+            "backend_data_version_updated",
+            namespace=namespace,
+            previous=prev,
+            data_version=cleaned,
+        )
 
     def get_backend_version(self, namespace: str) -> str | None:
         with self._lock:
@@ -403,6 +415,19 @@ class _Inflight:
     error: Exception | None = None
 
 
+def _extract_result_data_version(result: Any) -> str | None:
+    sc = getattr(result, "structured_content", None)
+    obj = sc if isinstance(sc, dict) else (result if isinstance(result, dict) else None)
+    if obj is None:
+        return None
+    meta = obj.get("_meta")
+    if isinstance(meta, dict):
+        ver = meta.get("data_version")
+        if isinstance(ver, str) and ver.strip():
+            return ver.strip()
+    return None
+
+
 class ToolResponseCacheMiddleware(Middleware):
     """FastMCP Middleware hooking tool invocations for response caching + singleflight."""
 
@@ -468,12 +493,18 @@ class ToolResponseCacheMiddleware(Middleware):
                         return stale
                     if flight.waiters > 0:
                         flight.error_result = _clone_result(result)
-                elif (
-                    not self.cache._set_by_key(key, name, result, ttl, check_error=False)
-                    and flight.waiters > 0
-                ):
-                    # Valid but uncached (e.g. > max_entry_bytes or max_size=0): share with waiters.
-                    flight.shared_result = _clone_result(result)
+                else:
+                    res_ver = _extract_result_data_version(result)
+                    store_key = key
+                    if res_ver and self.cache.get_backend_version(ns) != res_ver:
+                        self.cache.set_backend_version(ns, res_ver)
+                        store_key = self.cache._scoped_key(name, arguments)
+                    if (
+                        not self.cache._set_by_key(store_key, name, result, ttl, check_error=False)
+                        and flight.waiters > 0
+                    ):
+                        # Valid but uncached (e.g. > max_entry_bytes or max_size=0): share with waiters.
+                        flight.shared_result = _clone_result(result)
                 return result
             except Exception as exc:
                 stale = self.cache._get_by_key(key, name, allow_stale=True)

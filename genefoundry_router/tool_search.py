@@ -36,6 +36,12 @@ from pydantic import Field
 from genefoundry_router.batch_tool import BATCH_TOOL_NAME, make_batch_tool
 from genefoundry_router.community_search import CommunitySearch
 from genefoundry_router.config import RouterSettings
+from genefoundry_router.dossiers import DOSSIER_EXPANSIONS, make_dossier_tools
+from genefoundry_router.hybrid_search import HybridConceptIndex, rrf_fuse
+from genefoundry_router.payload_distill import (
+    reset_detail_override,
+    set_detail_override,
+)
 from genefoundry_router.pinned_mode import (
     PinPolicy,
     SchemaMode,
@@ -55,6 +61,12 @@ from genefoundry_router.search_expansion import (
     stem_text,
 )
 from genefoundry_router.search_rerank import Reranker, build_reranker
+from genefoundry_router.search_serialize import (
+    call_example,
+    serialize_tools_compact,
+    serialize_tools_strict,
+    summarize_returns,
+)
 from genefoundry_router.skill_search import (
     SKILL_PREFIX,
     SKILL_TOOL,
@@ -121,92 +133,20 @@ _CALL_ARGS_HELP = 'The tool\'s own arguments as an object, e.g. {"query": "BRCA1
 _PROJECTION_ATTRS = ("description", "tags", "meta", "annotations", "title", "icons", "execution")
 _MAX_INDEX_CACHE = 4
 
-
-def _type_label(schema: Any) -> str:
-    """Terse one-token type label for a JSON-schema fragment (heuristic, for summaries)."""
-    if not isinstance(schema, dict):
-        return "any"
-    t = schema.get("type")
-    if isinstance(t, str) and t:
-        if t == "array":
-            return f"{_type_label(schema.get('items'))}[]"
-        return t
-    if "$ref" in schema or "allOf" in schema:
-        return "object"
-    for key in ("anyOf", "oneOf"):
-        if key in schema:
-            opts = [_type_label(s) for s in schema[key]]
-            non_null = [o for o in dict.fromkeys(opts) if o != "null"]
-            label = " | ".join(non_null) if non_null else "null"
-            return f"{label}?" if "null" in opts and non_null else label
-    return "object" if "properties" in schema else "any"
-
-
-def summarize_returns(schema: dict[str, Any] | None) -> str:
-    """One-line summary of an output schema's top-level shape (Finding 2)."""
-    if not isinstance(schema, dict):
-        return "any"
-    props = schema.get("properties")
-    if isinstance(props, dict) and props:
-        items = list(props.items())
-        body = ", ".join(f"{k}: {_type_label(v)}" for k, v in items[:_MAX_RETURN_FIELDS])
-        if len(items) > _MAX_RETURN_FIELDS:
-            body += ", …"
-        return "{" + body + "}"
-    return _type_label(schema)
-
-
-def call_example(name: str, pinned: bool, strict: bool = False) -> dict[str, Any]:
-    """Ready call for a hit (#299): unlisted tools go through ``call_tool``, pinned ones direct.
-
-    The strict listing (#293) advertises ``call_tool.arguments`` as a JSON string, so a strict
-    example shows that form; the call path decodes it back into an object."""
-    if pinned:
-        return {"tool": name, "arguments": {}}
-    return {"tool": "call_tool", "arguments": {"name": name, "arguments": "{}" if strict else {}}}
-
-
-def _compact_entry(
-    tool: Tool, relevance: float | None = None, pinned: bool = False, strict: bool = False
-) -> dict[str, Any]:
-    entry: dict[str, Any] = {"name": tool.name, "call": call_example(tool.name, pinned, strict)}
-    if relevance is not None:
-        entry["relevance"] = round(relevance, 3)
-    if tool.description:
-        entry["description"] = tool.description.strip()
-    if tool.parameters:
-        entry["inputSchema"] = tool.parameters
-    if tool.output_schema is not None:
-        entry["returns"] = summarize_returns(tool.output_schema)
-    if tool.tags:
-        entry["tags"] = sorted(tool.tags)
-    return entry
-
-
-def serialize_tools_compact(
-    tools: list[Tool],
-    relevance: Mapping[str, float] | None = None,
-    pinned: frozenset[str] | set[str] = frozenset(),
-    strict: bool = False,
-) -> list[dict[str, Any]]:
-    """Lean discovery payload: full inputSchema, one-line returns, no outputSchema/_meta.
-    ``relevance`` (reranker P(yes) per tool name) is added only when a reranker scored the hits.
-    """
-    scores = relevance or {}
-    return [_compact_entry(t, scores.get(t.name), t.name in pinned, strict) for t in tools]
-
-
-def serialize_tools_strict(tools: Sequence[Tool]) -> list[dict[str, Any]]:
-    """Full tool definitions with inputSchema projected to OpenAI strict mode and strict: True."""
-    serialized = serialize_tools_for_output_json(tools)
-    for entry in serialized:
-        entry["strict"] = True
-        schema = entry.get("inputSchema")
-        if isinstance(schema, dict):
-            entry["inputSchema"] = to_openai_strict_schema(schema)
-        else:
-            entry["inputSchema"] = to_openai_strict_schema({"type": "object", "properties": {}})
-    return serialized
+__all__ = [
+    "DEFAULT_ALWAYS_VISIBLE",
+    "CompactBM25SearchTransform",
+    "DetailLevel",
+    "apply_tool_search",
+    "call_example",
+    "listed_pins",
+    "pin_policy",
+    "resolve_entrypoints",
+    "serialize_tools_compact",
+    "serialize_tools_strict",
+    "slim_keep",
+    "summarize_returns",
+]
 
 
 class CompactBM25SearchTransform(BM25SearchTransform):
@@ -235,18 +175,32 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         schema_mode: SchemaMode = "standard",
         skills: Sequence[Tool] = (),
         community: Sequence[BackendDef] = (),
+        namespaces: Sequence[str] = (),
+        hybrid_weight: float = 0.0,
     ) -> None:
         self.community = CommunitySearch(community)  # Federation v1 §7; empty on core
         self.policy = policy or PinPolicy(tuple(always_visible or ()))
         self.schema_mode = schema_mode
+        self._namespaces = frozenset(namespaces)
+        self._hybrid_weight = max(0.0, float(hybrid_weight))
         depth = max(rerank_pool, max_results) if reranker is not None else max_results
         super().__init__(max_results=depth, always_visible=always_visible)
         self._projected: dict[tuple[str, str], tuple[Tool, Tool]] = {}
         self._index_cache: OrderedDict[str, tuple[_BM25Index, tuple[str, ...]]] = OrderedDict()
+        self._hybrid_cache: OrderedDict[str, HybridConceptIndex] = OrderedDict()
+        self._hybrid_index: HybridConceptIndex | None = None
         self._index_names: tuple[str, ...] = ()
         self.served_results = max_results
         self.max_limit = max(rerank_pool, max_results)
         self.expansions = dict(expansions or {})
+        self._dossier_tools: dict[str, Tool] = (
+            make_dossier_tools(self._resolve_target, lambda: self._namespaces, self.policy.listed)
+            if self._namespaces
+            else {}
+        )
+        if self._dossier_tools:
+            for dname, dtext in DOSSIER_EXPANSIONS.items():
+                self.expansions.setdefault(dname, dtext)
         self.reranker = reranker
         self._search_tool: Tool | None = None
         self._call_tool: Tool | None = None
@@ -265,7 +219,9 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         depth = max(served * 3, self._max_results) + len(skills)  # room for diversity cap + skills
         if self.community:  # room for the community hits the cap drops
             depth += served
-        shortlist = list(await self._search([*tools, *skills], query, depth=depth))
+        shortlist = list(
+            await self._search([*tools, *self._dossier_tools.values(), *skills], query, depth=depth)
+        )
         if self.community:
             shortlist = self.community.cap(shortlist, served)
         if self.reranker is not None:
@@ -396,6 +352,8 @@ class CompactBM25SearchTransform(BM25SearchTransform):
     async def get_tool(self, name: str, call_next: Any, *, version: Any = None) -> Tool | None:
         if name == BATCH_TOOL_NAME:
             return self._make_batch_tool()
+        if name in self._dossier_tools:
+            return self._dossier_tools[name]
         if name == SKILL_TOOL:
             return next(iter(self._listed_skill_tool()), None)
         return await super().get_tool(name, call_next, version=version)
@@ -457,7 +415,22 @@ class CompactBM25SearchTransform(BM25SearchTransform):
                     raise NotFoundError(f"Unknown tool: {name!r}")
                 if isinstance(target.parameters, dict) and needs_strict_cleanup(arguments):
                     arguments = strip_strict_nulls(arguments, target.parameters)
-                return await ctx.fastmcp.call_tool(name, arguments)
+                detail_token = None
+                if isinstance(arguments, dict) and "detail" in arguments:
+                    props = (
+                        target.parameters.get("properties", {})
+                        if isinstance(target.parameters, dict)
+                        else {}
+                    )
+                    raw_detail = arguments.get("detail")
+                    if "detail" not in props and raw_detail in ("summary", "full"):
+                        arguments = {k: v for k, v in arguments.items() if k != "detail"}
+                        detail_token = set_detail_override(raw_detail)
+                try:
+                    return await ctx.fastmcp.call_tool(name, arguments)
+                finally:
+                    if detail_token is not None:
+                        reset_detail_override(detail_token)
 
             self._call_tool = Tool.from_function(
                 fn=call_tool, name=self._call_tool_name, description=_CALL_TOOL_DESCRIPTION
@@ -478,10 +451,17 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         base = stem_text(_extract_searchable_text(tool))
         return f"{base}{f' {fields}' * _FIELD_BOOST} {expansion}".strip()
 
+    def _hybrid_text(self, tool: Tool) -> str:
+        if tool.name.startswith(SKILL_PREFIX):
+            return ""
+        leaf = tool.name.split("_", 1)[-1] if "_" in tool.name else tool.name
+        fields = " ".join([tool.name.replace("_", " "), leaf.replace("_", " "), *sorted(tool.tags)])
+        return f"{_extract_searchable_text(tool)} {fields} {fields} {fields} {self.expansions.get(tool.name, '')}"
+
     async def _search(
         self, tools: Sequence[Tool], query: str, depth: int | None = None
     ) -> Sequence[Tool]:
-        """Field-weighted, stemmed BM25 with bounded catalog-hash cache (no X-GF-Skills thrash)."""
+        """Field-weighted BM25 + optional offline char-ngram/concept RRF with bounded cache."""
         current_hash = _catalog_hash(tools)
         if current_hash != self._last_hash:
             cached = self._index_cache.get(current_hash)
@@ -501,8 +481,29 @@ class CompactBM25SearchTransform(BM25SearchTransform):
                 self._index_cache[current_hash] = (new_index, names)
                 if len(self._index_cache) > _MAX_INDEX_CACHE:
                     self._index_cache.popitem(last=False)
+            if self._hybrid_weight > 0.0 and not self.community:
+                hyb = self._hybrid_cache.get(current_hash)
+                if hyb is not None:
+                    self._hybrid_cache.move_to_end(current_hash)
+                else:
+                    hyb = HybridConceptIndex([self._hybrid_text(t) for t in tools])
+                    self._hybrid_cache[current_hash] = hyb
+                    if len(self._hybrid_cache) > _MAX_INDEX_CACHE:
+                        self._hybrid_cache.popitem(last=False)
+                self._hybrid_index = hyb
+            else:
+                self._hybrid_index = None
             self._last_hash = current_hash
-        indices = self._index.query(stem_text(query), depth or self._max_results)
+        target_depth = depth or self._max_results
+        if self._hybrid_index is not None:
+            pool_depth = max(target_depth, 40)
+            bm25_indices = self._index.query(stem_text(query), pool_depth)
+            hyb_indices = self._hybrid_index.query(query, pool_depth)
+            indices = rrf_fuse(
+                bm25_indices, hyb_indices, target_depth, hybrid_weight=self._hybrid_weight
+            )
+        else:
+            indices = self._index.query(stem_text(query), target_depth)
         by_name = {t.name: t for t in tools}
         return [by_name[name] for i in indices if (name := self._index_names[i]) in by_name]
 
@@ -550,6 +551,7 @@ def apply_tool_search(
     always_visible: list[str] | None = None,
     slim_keep: Mapping[str, Sequence[str]] | None = None,
     community: Sequence[BackendDef] = (),
+    namespaces: Sequence[str] = (),
 ) -> CompactBM25SearchTransform:
     """Replace the full tool listing with search_tools + call_tool + pinned tools.
 
@@ -570,6 +572,8 @@ def apply_tool_search(
         schema_mode=settings.GF_SCHEMA_MODE,
         skills=skill_tools(Path(settings.GF_SKILLS_DIR)),
         community=community,
+        namespaces=namespaces,
+        hybrid_weight=0.4 if settings.GF_SEARCH_HYBRID else 0.0,
     )
     server.add_transform(transform)
     log.info(

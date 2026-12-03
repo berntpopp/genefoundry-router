@@ -152,7 +152,9 @@ def _rewrite_block(block: Any, ns: str, namespaces: set[str], pinned: Collection
     except ValueError, TypeError:
         return block  # plain prose — never regex-rewrite free text
     if rewrite_tool_refs(parsed, ns, namespaces, pinned):
-        return block.model_copy(update={"text": json.dumps(parsed)})
+        return block.model_copy(
+            update={"text": json.dumps(parsed, separators=(",", ":"), ensure_ascii=False)}
+        )
     return block
 
 

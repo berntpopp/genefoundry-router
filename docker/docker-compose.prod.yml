@@ -15,6 +15,8 @@ services:
       # Federation Standard v1 §2: the core endpoint never loads community backends.
       GF_ALLOW_COMMUNITY_BACKENDS: "false"
       GF_REFRESH_OBSERVABILITY_DB: /data/genefoundry/refresh-observability.sqlite3
+      GF_CACHE_SQLITE_PATH: /data/genefoundry/tool-cache.sqlite3
+      GF_CACHE_STALE_TTL: "86400"
       # OAuthProxy persists its DCR client registrations, auth codes, and refresh
       # tokens as an encrypted FileTreeStore under $FASTMCP_HOME. Point it at the
       # durable fastmcp_data volume (below) — NOT /tmp (tmpfs, wiped every restart,

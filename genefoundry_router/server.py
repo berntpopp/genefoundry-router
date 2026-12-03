@@ -43,6 +43,7 @@ from genefoundry_router.limits import (
     add_request_limits,
     ip_rate_limit_rpm,
 )
+from genefoundry_router.next_tools import NextToolsMiddleware
 from genefoundry_router.normalization import apply_normalizations
 from genefoundry_router.notfound_guard import NotFoundGuard, install_protocol_error_handler
 from genefoundry_router.notfound_log_scrub import install_notfound_log_filter
@@ -58,6 +59,7 @@ from genefoundry_router.observability import (
     restore_refresh_metrics,
     set_backend_up,
 )
+from genefoundry_router.payload_distill import PayloadDistillMiddleware
 from genefoundry_router.provenance import register_provenance
 from genefoundry_router.refresh_models import REFRESH_HEARTBEAT_INTERVAL_SECONDS
 from genefoundry_router.refresh_observability import RefreshLedger
@@ -177,15 +179,21 @@ def build_server(
         IdCoercionMiddleware()
     )  # normalize mechanical CURIE/variant forms pre-cache
     server.add_middleware(SessionDriftMiddleware())  # build/transcript drift when session ID sent
-    tool_cache = ToolResponseCache(registry)
+    server.add_middleware(PayloadDistillMiddleware())  # outside cache: MANE summary + minified JSON
+    tool_cache = ToolResponseCache(
+        registry,
+        stale_ttl=settings.GF_CACHE_STALE_TTL,
+        sqlite_path=settings.GF_CACHE_SQLITE_PATH,
+    )
     server.add_middleware(ToolResponseCacheMiddleware(tool_cache, settings.GF_PINNED_MODE))
     server.tool_cache = tool_cache  # type: ignore[attr-defined]
+    namespaces = {b.namespace for b in registry if b.enabled}
     server.add_middleware(EvidenceStateMiddleware())  # v1.3 evidence_state cached alongside result
+    server.add_middleware(NextToolsMiddleware(namespaces, policy.listed))
     if settings.GF_REWRITE_HINTS:
         # Finding 1 — namespace bare tool references embedded in backend responses so the
         # fleet's self-healing hints resolve through call_tool. Registered innermost so
         # hint rewrites are cached (issue #230). Enabled backends only.
-        namespaces = {b.namespace for b in registry if b.enabled}
         # Call form follows the request's X-GF-Pinned-Mode (#320); the cache keys on it (#230).
         server.add_middleware(NamespaceHintMiddleware(namespaces, policy.listed))
     for backend in registry:
@@ -196,7 +204,13 @@ def build_server(
         if target is None and backend.url is None:
             log.warning("backend_skipped", backend=backend.name, reason="missing_url")
             continue
-        register_backend(server, backend, proxy_target=target, timeout=settings.GF_BACKEND_TIMEOUT)
+        register_backend(
+            server,
+            backend,
+            proxy_target=target,
+            timeout=settings.GF_BACKEND_TIMEOUT,
+            on_data_version=tool_cache.set_backend_version,
+        )
     server.add_provider(SkillsDirectoryProvider(skills_dir))
     if enable_search:
         apply_tool_search(
@@ -205,6 +219,7 @@ def build_server(
             always_visible=resolve_entrypoints(registry),
             slim_keep=slim_keep(registry),
             community=[b for b in registry if b.trust == "community"],
+            namespaces=sorted(namespaces),
         )
     # Layer 3 (protocol-handler backstop) + Layer 5 (log-scrub filter) of the not-found
     # guard. Installed here — after every proxy mount — so the CallTool/ReadResource/
@@ -320,6 +335,7 @@ def build_app(
                     always_visible=resolve_entrypoints(registry),
                     slim_keep=slim_keep(registry),
                     community=community,
+                    namespaces=sorted(b.namespace for b in registry if b.enabled),
                 )
                 refresher = PollingRefresher(settings.GF_POLL_INTERVAL, _relist)
                 await refresher.start()
@@ -347,6 +363,8 @@ def build_app(
                     if isinstance(search.reranker, SystemOneReranker):
                         await search.reranker.aclose()
                     await close_shared_upstream_transport()
+                    if (tc := getattr(server, "tool_cache", None)) is not None:
+                        tc.close()
             teardown_complete = True
         finally:
             if refresh_ledger is not None:

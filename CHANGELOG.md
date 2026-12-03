@@ -4,6 +4,16 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-03
+
+### Added
+
+- **Deterministic composite Dossier tools (`dossiers.py`).** Catalog-searchable router-native `gf_variant_dossier`, `gf_gene_dossier`, and `gf_disease_dossier` tools (0 tokens added to `tools/list`, callable via `call_tool` and `call_tools_batch`) that resolve canonical IDs, fan out in parallel across mounted backends over the pooled transport/cache pipeline, distill transcripts MANE-first when `detail="summary"`, and emit cross-source `conflicts` (ClinVar/gnomAD AF discordance, ClinGen/GenCC validity discordance, disjoint disease gene sets, build drift) and `missing_sources`.
+- **Payload distillation, MANE-first transcript pruning, and minified JSON output (`payload_distill.py`).** Opt-in `detail="summary"` (via `X-GF-Detail: summary`, dossier tools, or `call_tool` arguments) retains MANE Select, MANE Plus Clinical, canonical, and worst-consequence transcripts with `omitted_transcripts` reporting; `PayloadDistillMiddleware` and `hints.py` minify JSON `content[0].text` with `separators=(",", ":")`.
+- **Automatic native bulk coalescing in `call_tools_batch` (`batch_tool.py`).** Folds `N >= 2` same-tool calls sharing options into verified upstream bulk endpoints (`vep_annotate_variants_batch`, `clinvar_get_variants`, `mondo_resolve_disease_batch`, `spliceai_predict_splicing_batch`, `autopvs1_get_variants_pvs1_data_bulk`, `hgnc_resolve_symbols_batch`), demuxing positional and keyed/multi-allelic results back to each index with transparent single-call fallback.
+- **Deterministic next-step affordances (`next_tools.py`) and zero-network offline hybrid tool search (`hybrid_search.py`).** `NextToolsMiddleware` stamps up to 4 context-driven `_meta.next_tools` hints for VUS/splice/missense/LoF/somatic/uncurated-gene hits respecting mounted namespaces and pinned mode; `HybridConceptIndex` + Reciprocal Rank Fusion (`GF_SEARCH_HYBRID=true`) complements BM25 with character n-gram and biomedical concept TF-IDF cosine retrieval.
+- **Persistent SQLite WAL + SWR cache wiring and `X-GF-Data-Version` auto-propagation.** Wired `GF_CACHE_SQLITE_PATH` and `GF_CACHE_STALE_TTL` in `RouterSettings`, `server.py`, `docker/docker-compose.prod.yml`, and `docker/docker-compose.npm.yml`; HTTP response hooks in `composition.py` and `_meta.data_version` inspection in `cache.py` automatically call `tool_cache.set_backend_version()` for zero-restart cache invalidation.
+
 ## [0.15.0] - 2026-12-03
 
 ### Added
