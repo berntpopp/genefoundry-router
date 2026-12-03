@@ -794,12 +794,13 @@ async def test_uncontended_miss_avoids_duplicate_error_check_and_unneeded_clone(
     assert err_checks == 1
     assert clones == 0
 
-    # Uncontended cached valid response: 1 is_error_response check (not 2!), 1 clone (into cache)
+    # Uncontended cached valid response: 1 is_error_response check (not 2!), 0 deep-clones
+    # (zstd byte encoding serializes directly without copy.deepcopy).
     err_checks = 0
     ok_res = ToolResult(structured_content={"v": "ok"}, content=[], is_error=False)
     await mw.on_call_tool(_ctx(3), AsyncMock(return_value=ok_res))
     assert err_checks == 1
-    assert clones == 1
+    assert clones == 0
 
 
 @pytest.mark.asyncio

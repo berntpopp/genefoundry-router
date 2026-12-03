@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import time
+from collections import deque
 from collections.abc import Sequence
 from contextvars import ContextVar
 from typing import Any
-from weakref import WeakKeyDictionary
+from weakref import WeakKeyDictionary, WeakSet
 
 import httpx2
 import structlog
@@ -93,6 +96,82 @@ _loop_transports: WeakKeyDictionary[asyncio.AbstractEventLoop, httpx2.AsyncHTTPT
     WeakKeyDictionary()
 )
 _shared_upstream_transport: httpx2.AsyncHTTPTransport | None = None
+_client_pools: WeakSet[_UpstreamClientPool] = WeakSet()
+_MAX_POOLED_CLIENTS = 4
+_POOLED_CLIENT_IDLE_TTL = 120.0
+
+
+class _PooledProxyClient(ProxyClient):
+    """Exclusive-ownership ProxyClient that keeps its initialized HTTP session in an idle pool."""
+
+    def __init__(self, *args: Any, _pool: _UpstreamClientPool, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._pool = _pool
+        self._base_held = False
+
+    async def __aenter__(self) -> _PooledProxyClient:
+        if not self._base_held:
+            # First use: acquire a base hold so exiting the caller's `async with` leaves
+            # refcount == 1 (initialized HTTP MCP session stays alive in the idle pool).
+            await super().__aenter__()
+            self._base_held = True
+        await super().__aenter__()
+        return self
+
+    async def release_base_hold(self) -> None:
+        if self._base_held:
+            self._base_held = False
+            with contextlib.suppress(Exception):
+                await self.close()
+
+    async def __aexit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        await super().__aexit__(exc_type, exc_val, exc_tb)
+        if exc_type is None and self._base_held and self.is_connected():
+            if not self._pool.release(self):
+                await self.release_base_hold()
+        else:
+            await self.release_base_hold()
+
+
+class _UpstreamClientPool:
+    """Per-backend synchronous idle pool of initialized HTTP ProxyClients (exclusive per caller)."""
+
+    def __init__(self, factory: Any, *, max_idle: int = _MAX_POOLED_CLIENTS) -> None:
+        self._factory = factory
+        self._max_idle = max_idle
+        self._idle: deque[tuple[float, _PooledProxyClient]] = deque()
+        _client_pools.add(self)
+
+    def acquire(self) -> ProxyClient:
+        now = time.monotonic()
+        stale: list[_PooledProxyClient] = []
+        while self._idle:
+            ts, client = self._idle.pop()
+            if now - ts <= _POOLED_CLIENT_IDLE_TTL and client.is_connected():
+                for s in stale:
+                    self._schedule_close(s)
+                return client
+            stale.append(client)
+        for s in stale:
+            self._schedule_close(s)
+        fresh: ProxyClient = self._factory(self)
+        return fresh
+
+    @staticmethod
+    def _schedule_close(client: _PooledProxyClient) -> None:
+        with contextlib.suppress(RuntimeError):
+            asyncio.get_running_loop().create_task(client.release_base_hold())
+
+    def release(self, client: _PooledProxyClient) -> bool:
+        if len(self._idle) >= self._max_idle:
+            return False
+        self._idle.append((time.monotonic(), client))
+        return True
+
+    async def aclose(self) -> None:
+        while self._idle:
+            _, client = self._idle.pop()
+            await client.release_base_hold()
 
 
 def _new_upstream_transport() -> httpx2.AsyncHTTPTransport:
@@ -119,8 +198,10 @@ def get_shared_upstream_transport() -> httpx2.AsyncHTTPTransport:
 
 
 async def close_shared_upstream_transport() -> None:
-    """Async helper for server shutdown to close the shared upstream transport pool."""
+    """Async helper for server shutdown to close pooled upstream clients and transport pool."""
     global _shared_upstream_transport
+    for client_pool in list(_client_pools):
+        await client_pool.aclose()
     loop = asyncio.get_running_loop()
     pool = _loop_transports.pop(loop, None)
     if pool is not None:
@@ -249,6 +330,7 @@ def make_proxy_client(
     service_token: str | None = None,
     httpx_client_factory: Any | None = None,
     namespace: str | None = None,
+    _pool: _UpstreamClientPool | None = None,
 ) -> ProxyClient:
     """Build the router's upstream proxy client with caller-token forwarding DISABLED.
 
@@ -278,9 +360,11 @@ def make_proxy_client(
         )
     # fastmcp 4 moved the flag from the transport to the client's TransportOptions;
     # pass it at construction so no attribute probe can silently no-op.
+    cls: type[ProxyClient] = _PooledProxyClient if _pool is not None else ProxyClient
+    extra: dict[str, Any] = {"_pool": _pool} if _pool is not None else {}
     if timeout is None:
-        return ProxyClient(transport_target, forward_incoming_headers=False)
-    return ProxyClient(transport_target, timeout=timeout, forward_incoming_headers=False)
+        return cls(transport_target, forward_incoming_headers=False, **extra)
+    return cls(transport_target, timeout=timeout, forward_incoming_headers=False, **extra)
 
 
 def _register_via_provider(
@@ -306,14 +390,28 @@ def _register_via_provider(
         httpx_client_factory = community_guard.cap_responses(
             httpx_client_factory, backend.namespace
         )
-    provider = CachedProxyProvider(
-        client_factory=lambda: make_proxy_client(
+    if isinstance(proxy_target, str) and backend.trust != "community":
+        pool = _UpstreamClientPool(
+            lambda p: make_proxy_client(
+                proxy_target,
+                timeout,
+                service_token=backend.service_token,
+                httpx_client_factory=httpx_client_factory,
+                namespace=backend.namespace,
+                _pool=p,
+            )
+        )
+        client_factory: ClientFactoryT = pool.acquire
+    else:
+        client_factory = lambda: make_proxy_client(  # noqa: E731
             proxy_target,
             timeout,
             service_token=backend.service_token,
             httpx_client_factory=httpx_client_factory,
             namespace=backend.namespace,
-        ),
+        )
+    provider = CachedProxyProvider(
+        client_factory=client_factory,
         cache_ttl=float(ttl),
         backend=backend,
     )

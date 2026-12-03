@@ -22,6 +22,7 @@ from genefoundry_router import __version__, community_guard
 from genefoundry_router.argument_guard import ArgumentGuard
 from genefoundry_router.auth import build_auth, resolve_refresh_observability_hmac_key
 from genefoundry_router.authorization import WriteAuthorizationMiddleware
+from genefoundry_router.build_drift import SessionDriftMiddleware
 from genefoundry_router.cache import ToolResponseCache, ToolResponseCacheMiddleware
 from genefoundry_router.composition import (
     RequestToolCacheMiddleware,
@@ -32,8 +33,10 @@ from genefoundry_router.composition import (
 )
 from genefoundry_router.config import RouterSettings
 from genefoundry_router.discovery import PollingRefresher
+from genefoundry_router.evidence_state import EvidenceStateMiddleware
 from genefoundry_router.exceptions import ConfigurationError
 from genefoundry_router.hints import NamespaceHintMiddleware
+from genefoundry_router.id_coercion import IdCoercionMiddleware
 from genefoundry_router.instructions import PinnedModeInstructions, build_instructions
 from genefoundry_router.limits import (
     account_rate_limit_middleware,
@@ -170,9 +173,14 @@ def build_server(
     server.add_middleware(notfound_guard)
     server.notfound_guard = notfound_guard  # type: ignore[attr-defined]
     server.add_middleware(ArgumentGuard())  # #158: after the name guard (unknown -> not_found)
+    server.add_middleware(
+        IdCoercionMiddleware()
+    )  # normalize mechanical CURIE/variant forms pre-cache
+    server.add_middleware(SessionDriftMiddleware())  # build/transcript drift when session ID sent
     tool_cache = ToolResponseCache(registry)
     server.add_middleware(ToolResponseCacheMiddleware(tool_cache, settings.GF_PINNED_MODE))
     server.tool_cache = tool_cache  # type: ignore[attr-defined]
+    server.add_middleware(EvidenceStateMiddleware())  # v1.3 evidence_state cached alongside result
     if settings.GF_REWRITE_HINTS:
         # Finding 1 — namespace bare tool references embedded in backend responses so the
         # fleet's self-healing hints resolve through call_tool. Registered innermost so
