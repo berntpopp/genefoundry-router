@@ -6,7 +6,7 @@ import asyncio
 import contextlib
 import time
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextvars import ContextVar
 from typing import Any
 from weakref import WeakKeyDictionary, WeakSet
@@ -309,12 +309,20 @@ class CachedProxyProvider(ProxyProvider):
             return [t.model_copy() for t in tools]
 
 
-def _observe_http_errors(factory: Any, namespace: str) -> Any:
-    """Log a backend's non-2xx HTTP status, which the MCP SDK drops from its error (#325)."""
+def _observe_http_errors(
+    factory: Any,
+    namespace: str,
+    on_data_version: Callable[[str, str], None] | None = None,
+) -> Any:
+    """Log non-2xx HTTP statuses (#325) and propagate ``X-GF-Data-Version`` to cache."""
 
     async def hook(response: httpx2.Response) -> None:
         if response.status_code >= 400:
             log.warning("backend_http_error", namespace=namespace, status=response.status_code)
+        if on_data_version is not None:
+            ver = (response.headers.get("x-gf-data-version") or "").strip()
+            if ver:
+                on_data_version(namespace, ver)
 
     def observed(**kwargs: Any) -> httpx2.AsyncClient:
         client: httpx2.AsyncClient = factory(**kwargs)
@@ -331,6 +339,7 @@ def make_proxy_client(
     httpx_client_factory: Any | None = None,
     namespace: str | None = None,
     _pool: _UpstreamClientPool | None = None,
+    on_data_version: Callable[[str, str], None] | None = None,
 ) -> ProxyClient:
     """Build the router's upstream proxy client with caller-token forwarding DISABLED.
 
@@ -352,7 +361,7 @@ def make_proxy_client(
             else default_httpx_client_factory()
         )
         if namespace is not None:
-            factory = _observe_http_errors(factory, namespace)
+            factory = _observe_http_errors(factory, namespace, on_data_version=on_data_version)
         transport_target = StreamableHttpTransport(
             target,
             headers={"Authorization": f"Bearer {service_token}"} if service_token else None,
@@ -373,6 +382,7 @@ def _register_via_provider(
     target: Any | None,
     timeout: float | None,
     httpx_client_factory: Any | None = None,
+    on_data_version: Callable[[str, str], None] | None = None,
 ) -> None:
     """Register a CachedProxyProvider honoring backend.cache_ttl / cache_ttl_s."""
     proxy_target = target if target is not None else backend.url
@@ -399,6 +409,7 @@ def _register_via_provider(
                 httpx_client_factory=httpx_client_factory,
                 namespace=backend.namespace,
                 _pool=p,
+                on_data_version=on_data_version,
             )
         )
         client_factory: ClientFactoryT = pool.acquire
@@ -409,6 +420,7 @@ def _register_via_provider(
             service_token=backend.service_token,
             httpx_client_factory=httpx_client_factory,
             namespace=backend.namespace,
+            on_data_version=on_data_version,
         )
     provider = CachedProxyProvider(
         client_factory=client_factory,
@@ -424,6 +436,7 @@ def register_backend(
     proxy_target: Any | None = None,
     timeout: float | None = None,
     httpx_client_factory: Any | None = None,
+    on_data_version: Callable[[str, str], None] | None = None,
 ) -> None:
     """Mount a backend under its namespace using CachedProxyProvider.
 
@@ -437,16 +450,12 @@ def register_backend(
         except ValueError as exc:
             log.warning("backend_skipped", backend=backend.name, reason=str(exc))
             return
+    extra: dict[str, Any] = {}
     if httpx_client_factory is not None:
-        _register_via_provider(
-            server,
-            backend,
-            proxy_target,
-            timeout,
-            httpx_client_factory=httpx_client_factory,
-        )
-    else:
-        _register_via_provider(server, backend, proxy_target, timeout)
+        extra["httpx_client_factory"] = httpx_client_factory
+    if on_data_version is not None:
+        extra["on_data_version"] = on_data_version
+    _register_via_provider(server, backend, proxy_target, timeout, **extra)
     ttl = getattr(backend, "cache_ttl_s", None) or getattr(backend, "cache_ttl", DEFAULT_CACHE_TTL)
     log.info(
         "backend_mounted",
