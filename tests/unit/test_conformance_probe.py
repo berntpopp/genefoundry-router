@@ -227,6 +227,7 @@ def test_origin_validating_server_is_conformant() -> None:
     for label in (
         "POST /mcp without Origin → 200",
         "foreign Origin → 403",
+        "OPTIONS /mcp foreign Origin → 403 (no ACAO)",
         "allowed Origin 'https://srv.example' → 200",
     ):
         assert label in rep.passed
@@ -234,7 +235,57 @@ def test_origin_validating_server_is_conformant() -> None:
 
 def test_server_ignoring_origin_fails_the_foreign_origin_check() -> None:
     rep = _probe_origin(_origin_server(set(), validate=False), None)
-    assert rep.failed == ["foreign Origin → 403 — got 200"]
+    assert rep.failed == [
+        "foreign Origin → 403 — got 200",
+        "OPTIONS /mcp foreign Origin → 403 (no ACAO) — got 200",
+    ]
+
+
+def test_cors_outside_origin_guard_fails_options_preflight_check() -> None:
+    """Catches CORSMiddleware placed outside HostOriginGuardMiddleware (OPTIONS 200/400 or ACAO)."""
+
+    def _preflight_server(
+        status: int, headers: dict[str, str] | None = None
+    ) -> httpx.MockTransport:
+        def handler(request: httpx.Request) -> httpx.Response:
+            origin = request.headers.get("origin")
+            if request.method == "OPTIONS" and origin == FOREIGN_ORIGIN:
+                return httpx.Response(status, headers=headers or {})
+            if origin == FOREIGN_ORIGIN:
+                return httpx.Response(403, json={"error": "forbidden origin"})
+            if request.url.path == "/health":
+                return httpx.Response(
+                    200, json={"status": "ok", "version": "1.0", "transport": "http"}
+                )
+            if request.method == "GET":
+                return httpx.Response(405)
+            if request.headers.get("mcp-protocol-version") == "1999-01-01":
+                return httpx.Response(400)
+            return httpx.Response(
+                200,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {"serverInfo": {"name": "srv"}, "tools": [{"name": "t1"}]},
+                },
+            )
+
+        return httpx.MockTransport(handler)
+
+    # Case 1: CORSMiddleware intercepts OPTIONS preflight with 400 (instead of guard's 403)
+    rep_400 = _probe_origin(_preflight_server(400), None)
+    assert not rep_400.conformant
+    assert rep_400.failed == ["OPTIONS /mcp foreign Origin → 403 (no ACAO) — got 400"]
+
+    # Case 2: OPTIONS returns 403 but leaks Access-Control-Allow-Origin
+    rep_acao = _probe_origin(
+        _preflight_server(403, {"Access-Control-Allow-Origin": FOREIGN_ORIGIN}), None
+    )
+    assert not rep_acao.conformant
+    assert any(
+        "OPTIONS /mcp foreign Origin → 403 (no ACAO)" in f and "Access-Control-Allow-Origin" in f
+        for f in rep_acao.failed
+    )
 
 
 def test_server_refusing_its_allowed_origin_fails() -> None:

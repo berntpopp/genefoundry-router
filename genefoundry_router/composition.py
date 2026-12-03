@@ -12,6 +12,7 @@ import httpx2
 import structlog
 from fastmcp import FastMCP
 from fastmcp.client.transports import StreamableHttpTransport
+from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.server.providers.proxy import (
     ClientFactoryT,
     ProxyClient,
@@ -38,6 +39,55 @@ force_tool_refresh: ContextVar[bool] = ContextVar("force_tool_refresh", default=
 # True while the startup harvest is still retrying (#325): a backend booting alongside the
 # router is expected to be down, so its list failure is a warning, not an ERROR.
 harvest_settling: ContextVar[bool] = ContextVar("harvest_settling", default=False)
+_request_tool_cache: ContextVar[dict[str, Tool | None] | None] = ContextVar(
+    "_request_tool_cache", default=None
+)
+
+
+class RequestToolCacheMiddleware(Middleware):
+    """Memoize ``server.get_tool()`` across middlewares within a single ``tools/call``."""
+
+    async def on_call_tool(
+        self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
+    ) -> Any:
+        if _request_tool_cache.get() is not None:
+            return await call_next(context)
+        token = _request_tool_cache.set({})
+        try:
+            return await call_next(context)
+        finally:
+            _request_tool_cache.reset(token)
+
+
+class RouterFastMCP(FastMCP):
+    """FastMCP server with per-request ``get_tool()`` memoization to avoid 30-provider fan-outs."""
+
+    async def get_tool(self, name: str, version: Any = None) -> Tool | None:
+        cache = _request_tool_cache.get()
+        if cache is not None and version is None and name in cache:
+            return cache[name]
+        if (
+            version is None
+            and self._get_injected_tool(name) is None
+            and await super(FastMCP, self).get_tool(name) is None
+        ):
+            # Avoid FastMCP.get_tool()'s 30-provider list_tools() fallback on unknown tools.
+            # shortcut: assumes proxied tools have no multi-version fallback
+            tool: Tool | None = None
+        else:
+            tool = await super().get_tool(name, version)
+        if cache is not None and version is None:
+            cache[name] = tool
+        return tool
+
+    async def get_tool_by_hash(self, tool_hash: str, tool_name: str) -> Tool | None:
+        # Hashed lookup resolves through get_tool() with an active identity filter; bypass cache.
+        token = _request_tool_cache.set(None)
+        try:
+            return await super().get_tool_by_hash(tool_hash, tool_name)
+        finally:
+            _request_tool_cache.reset(token)
+
 
 _loop_transports: WeakKeyDictionary[asyncio.AbstractEventLoop, httpx2.AsyncHTTPTransport] = (
     WeakKeyDictionary()
@@ -131,7 +181,8 @@ class CachedProxyProvider(ProxyProvider):
     def _fresh_cached_tools(self) -> list[Tool] | None:
         entry = self._tools_cache
         if entry is not None and entry.is_fresh(self._cache_ttl):
-            return [t.model_copy(deep=True) for t in entry.items]
+            # Shallow copy isolates top-level fields without deep-copying read-only schemas.
+            return [t.model_copy() for t in entry.items]
         return None
 
     async def _list_tools(self) -> Sequence[Tool]:
@@ -174,7 +225,7 @@ class CachedProxyProvider(ProxyProvider):
 
                 # Before any tool is served: raw upstream definitions vs the reviewed pin.
                 check_community_harvest(self._backend.namespace, tools)  # type: ignore[union-attr]
-            return [t.model_copy(deep=True) for t in tools]
+            return [t.model_copy() for t in tools]
 
 
 def _observe_http_errors(factory: Any, namespace: str) -> Any:

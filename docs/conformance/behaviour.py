@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from typing import Any
@@ -79,6 +80,8 @@ INCONCLUSIVE = {"upstream_unavailable", "rate_limited", "internal"}
 
 # Required in `_meta` of every successful result (Response-Envelope Standard v1.2, core rule).
 PROVENANCE = ("source", "data_version", "retrieved_at")
+# RFC 3339 UTC-Z timestamp matching envelope/envelope-v1.2.schema.json ($defs.utc).
+UTC_Z_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$")
 
 # Tools that orient a client rather than query data (Tool-Naming Standard ops/meta carve-out).
 META_TOOLS = ("capabilit", "health", "diagnost", "warmup", "help", "quickstart")
@@ -695,9 +698,29 @@ def check_total_is_not_the_page_size(
     )
 
 
+def _iter_untrusted_text(node: Any, path: str = "$") -> list[tuple[str, dict[str, Any]]]:
+    """Find every nested ``kind == 'untrusted_text'`` object in ``node``."""
+    found: list[tuple[str, dict[str, Any]]] = []
+    stack: list[tuple[str, Any]] = [(path, node)]
+    while stack:
+        cur_path, cur = stack.pop()
+        if isinstance(cur, dict):
+            if cur.get("kind") == "untrusted_text":
+                found.append((cur_path, cur))
+            for k, v in reversed(list(cur.items())):
+                if isinstance(v, (dict, list)):
+                    stack.append((f"{cur_path}.{k}", v))
+        elif isinstance(cur, list):
+            for idx in range(len(cur) - 1, -1, -1):
+                item = cur[idx]
+                if isinstance(item, (dict, list)):
+                    stack.append((f"{cur_path}[{idx}]", item))
+    return found
+
+
 def check_provenance(rep: Report, tool: str, env: dict[str, Any]) -> None:
     """Response-Envelope Standard v1.2 (core rule): a successful result names where its data
-    came from, which release, and when it was fetched upstream."""
+    came from, which release, and when it was fetched upstream (RFC 3339 UTC-Z)."""
     meta = env.get("_meta")
     meta = meta if isinstance(meta, dict) else {}
     missing = [k for k in PROVENANCE if not (isinstance(meta.get(k), str) and meta[k].strip())]
@@ -706,6 +729,31 @@ def check_provenance(rep: Report, tool: str, env: dict[str, Any]) -> None:
         not missing,
         f"missing or empty: {', '.join(missing)} (Response-Envelope Standard v1.2)",
     )
+    retrieved_at = meta.get("retrieved_at")
+    if isinstance(retrieved_at, str) and retrieved_at.strip():
+        rep.check(
+            f"{tool}: _meta.retrieved_at is RFC 3339 UTC-Z",
+            bool(UTC_Z_RE.fullmatch(retrieved_at)),
+            f"got {retrieved_at!r}, expected YYYY-MM-DDTHH:MM:SS(.fff)Z (envelope-v1.2.schema.json)",
+        )
+    untrusted = _iter_untrusted_text(env)
+    if untrusted:
+        bad = [
+            f"{path}.provenance.retrieved_at="
+            f"{(prov.get('retrieved_at') if isinstance(prov, dict) else None)!r}"
+            for path, ut in untrusted
+            for prov in (ut.get("provenance"),)
+            if not (
+                isinstance(prov, dict)
+                and isinstance(prov.get("retrieved_at"), str)
+                and UTC_Z_RE.fullmatch(prov["retrieved_at"])
+            )
+        ]
+        rep.check(
+            f"{tool}: untrusted_text provenance.retrieved_at is RFC 3339 UTC-Z",
+            not bad,
+            f"invalid UTC-Z timestamp(s): {', '.join(bad[:5])} (envelope-v1.2.schema.json)",
+        )
 
 
 def check_resolver_miss(

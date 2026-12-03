@@ -24,6 +24,8 @@ from genefoundry_router.auth import build_auth, resolve_refresh_observability_hm
 from genefoundry_router.authorization import WriteAuthorizationMiddleware
 from genefoundry_router.cache import ToolResponseCache, ToolResponseCacheMiddleware
 from genefoundry_router.composition import (
+    RequestToolCacheMiddleware,
+    RouterFastMCP,
     close_shared_upstream_transport,
     harvest_settling,
     register_backend,
@@ -145,12 +147,13 @@ def build_server(
     skills = skill_tools(skills_dir)
     # instructions: orient the host's model on the two-layer search surface so a
     # capability absent from the top-level listing isn't read as missing (issue #3).
-    server: FastMCP = FastMCP(
+    server: FastMCP = RouterFastMCP(
         "genefoundry",
         version=__version__,
         auth=auth,
         instructions=build_instructions(registry, listed_pins(registry, settings), skills),
     )
+    server.add_middleware(RequestToolCacheMiddleware())
     server.add_middleware(WriteAuthorizationMiddleware())
     server.add_middleware(MetricsMiddleware())  # R1.7 — before transforms so all calls count
     server.add_middleware(AuditLogMiddleware())  # PII-safe per-call audit (GDPR Art. 30/32)

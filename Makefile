@@ -1,4 +1,4 @@
-.PHONY: help install lock upgrade sync format format-check lint lint-ci lint-fix lint-loc lint-skills lint-readme lint-description-lead lint-batch-pointers readme-inventory provenance lint-provenance lint-actions lint-action-versions typecheck typecheck-fresh test test-fast test-unit test-integration test-release test-cov test-all http-policy-adoption envelope-check check ci-local precommit clean run validate doctor list-tools docker-build docker-up docker-down docker-logs docker-prod-config docker-npm-config container-validate container-content container-deploy-verify dev-fleet run-dev test-e2e snapshot-fleet snapshot-baseline snapshot-catalog bench-rerank expansions ci-full
+.PHONY: help install lock upgrade sync format format-check lint lint-ci lint-fix lint-loc lint-skills lint-readme lint-description-lead lint-batch-pointers readme-inventory provenance lint-provenance lint-actions lint-action-versions lint-all typecheck typecheck-fresh test test-fast test-unit test-integration test-release test-cov test-all http-policy-adoption envelope-check check ci-local precommit clean run validate doctor list-tools docker-build docker-up docker-down docker-logs docker-prod-config docker-npm-config container-validate container-content container-deploy-verify dev-fleet run-dev test-e2e snapshot-fleet snapshot-baseline snapshot-catalog bench-rerank expansions ci-full
 
 .DEFAULT_GOAL := help
 
@@ -133,7 +133,9 @@ envelope-check: ## Run the envelope README command lines over every vector (onli
 
 check: format lint ## Format and lint
 
-ci-local: format-check lint-ci lint-loc lint-skills lint-readme lint-description-lead lint-batch-pointers lint-metadata lint-server-json lint-provenance lint-actions typecheck http-policy-adoption test-fast test-integration test-release test-e2e ## Fast local CI-equivalent checks
+lint-all: format-check lint-ci lint-loc lint-skills lint-readme lint-description-lead lint-batch-pointers lint-metadata lint-server-json lint-provenance lint-actions typecheck ## Run all static checks (format, lint, metadata, typecheck)
+
+ci-local: lint-all http-policy-adoption test-fast test-integration test-release test-e2e ## Fast local CI-equivalent checks
 # NB: `lint-surface` is deliberately NOT in ci-local yet. It currently reports 595 real
 # violations across 20 of the 21 backends — that is the point of it, and it is the failing test
 # the fleet sweep exists to turn green. It joins ci-local in the same change that drives it to

@@ -10,7 +10,7 @@ detail="full")`` restores the complete dump on demand.
 
 from __future__ import annotations
 
-import re
+from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -18,7 +18,8 @@ from urllib.parse import urlsplit
 
 import structlog
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
+from fastmcp.apps.config import is_model_visible
+from fastmcp.exceptions import NotFoundError, ToolError
 from fastmcp.server.context import Context
 from fastmcp.server.transforms.search.base import (
     _extract_searchable_text,
@@ -42,8 +43,12 @@ from genefoundry_router.pinned_mode import (
 )
 from genefoundry_router.registry import BackendDef, qualified_name
 from genefoundry_router.schema_slim import slim_tool
-from genefoundry_router.schema_strict import strip_strict_nulls, to_openai_strict_schema
-from genefoundry_router.search_expansion import expansion_texts
+from genefoundry_router.schema_strict import (
+    needs_strict_cleanup,
+    strip_strict_nulls,
+    to_openai_strict_schema,
+)
+from genefoundry_router.search_expansion import expansion_texts, stem_text
 from genefoundry_router.search_rerank import Reranker, build_reranker
 from genefoundry_router.skill_search import (
     SKILL_PREFIX,
@@ -107,67 +112,8 @@ _CALL_NAME_HELP = (
 _CALL_ARGS_HELP = 'The tool\'s own arguments as an object, e.g. {"query": "BRCA1"}.'
 
 
-# FastMCP's BM25 tokenizer does not stem, so "actionable" never matches a tool whose
-# text says "actionability", "expressed" misses "expression", etc. Because the router
-# owns _search, it can stem BOTH the indexed document and the query the same way, closing
-# that gap for the whole catalog. Conservative, dependency-free suffix stripping (longest
-# suffix first, only when >=4 chars remain); over-stemming is caught by the benchmark.
-_STEM_SUFFIXES: tuple[str, ...] = (
-    "ization",
-    "isation",
-    "ational",
-    "ousness",
-    "iveness",
-    "fulness",
-    "ability",
-    "ibility",
-    "ation",
-    "ition",
-    "ement",
-    "ance",
-    "ence",
-    "able",
-    "ible",
-    "ical",
-    "ment",
-    "ness",
-    "tion",
-    "sion",
-    "ize",
-    "ise",
-    "ous",
-    "ive",
-    "ful",
-    "ant",
-    "ent",
-    "ity",
-    "ial",
-    "ing",
-    "ion",
-    "ed",
-    "es",
-    "ly",
-    "s",
-    "e",
-)
-_WORD_RE = re.compile(r"[a-z0-9]+")
-
-
-def _stem(token: str) -> str:
-    """Conservative suffix-stripping stem so search matches across word forms."""
-    if len(token) <= 4:
-        return token
-    if token.endswith("ies"):
-        return token[:-3] + "y"  # frequencies -> frequency, studies -> study
-    for suffix in _STEM_SUFFIXES:
-        if token.endswith(suffix) and len(token) - len(suffix) >= 4:
-            return token[: -len(suffix)]
-    return token
-
-
-def _stem_text(text: str) -> str:
-    """Stem every alphanumeric token in ``text`` (applied to docs AND the query)."""
-    return " ".join(_stem(tok) for tok in _WORD_RE.findall(text.lower()))
+_PROJECTION_ATTRS = ("description", "tags", "meta", "annotations", "title", "icons", "execution")
+_MAX_INDEX_CACHE = 4
 
 
 def _type_label(schema: Any) -> str:
@@ -290,6 +236,8 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         depth = max(rerank_pool, max_results) if reranker is not None else max_results
         super().__init__(max_results=depth, always_visible=always_visible)
         self._projected: dict[tuple[str, str], tuple[Tool, Tool]] = {}
+        self._index_cache: OrderedDict[str, tuple[_BM25Index, tuple[str, ...]]] = OrderedDict()
+        self._index_names: tuple[str, ...] = ()
         self.served_results = max_results
         self.max_limit = max(rerank_pool, max_results)
         self.expansions = dict(expansions or {})
@@ -439,11 +387,16 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         return text
 
     def _projection(self, mode: SchemaMode, tool: Tool) -> Tool:
-        """Strict or slim projection, cached per source object so a relist does not rebuild
-        (#232)."""
+        """Strict or slim projection, cached across Namespace shallow copies (#232)."""
         cached = self._projected.get((mode, tool.name))
-        if cached is not None and cached[0] is tool:
-            return cached[1]
+        if cached is not None:
+            src, projected = cached
+            if (
+                src.parameters is tool.parameters
+                and src.output_schema is tool.output_schema
+                and all(getattr(src, a) == getattr(tool, a) for a in _PROJECTION_ATTRS)
+            ):
+                return projected
         if mode == "slim":
             projected = slim_tool(tool, self.policy.slim_keep.get(tool.name))
         else:
@@ -452,11 +405,13 @@ class CompactBM25SearchTransform(BM25SearchTransform):
         self._projected[(mode, tool.name)] = (tool, projected)
         return projected
 
+    async def _resolve_target(self, ctx: Context, name: str) -> Tool | None:
+        target: Tool | None = await ctx.fastmcp.get_tool(name)
+        return target if target is not None and is_model_visible(target) else None
+
     def _make_call_tool(self) -> Tool:
-        """Reuse FastMCP's call_tool proxy with self-healing description and strict-null stripping."""
+        """Direct single-tool dispatch with self-healing description and strict-null stripping."""
         if self._call_tool is None:
-            base_tool = super()._make_call_tool()
-            base_fn = getattr(base_tool, "fn")  # noqa: B009
             transform = self
 
             async def call_tool(
@@ -467,57 +422,65 @@ class CompactBM25SearchTransform(BM25SearchTransform):
                 text = await transform._read_skill(skill_call_uri(name, arguments), ctx)
                 if text is not None:  # tools-only clients (#368, #370)
                     return text
-                if arguments and any(v is None or isinstance(v, dict) for v in arguments.values()):
-                    catalog = await transform.get_tool_catalog(ctx)
-                    target = next((t for t in catalog if t.name == name), None)
-                    if target is not None and isinstance(target.parameters, dict):
-                        arguments = strip_strict_nulls(arguments, target.parameters)
-                return await base_fn(name=name, arguments=arguments, ctx=ctx)
+                if name in {transform._call_tool_name, transform._search_tool_name}:
+                    raise ValueError(
+                        f"'{name}' is a synthetic search tool and cannot be called via the call_tool proxy"
+                    )
+                if name == SKILL_TOOL:
+                    raise NotFoundError(f"Unknown tool: {name!r}")
+                target = await transform._resolve_target(ctx, name)
+                if target is None:
+                    raise NotFoundError(f"Unknown tool: {name!r}")
+                if isinstance(target.parameters, dict) and needs_strict_cleanup(arguments):
+                    arguments = strip_strict_nulls(arguments, target.parameters)
+                return await ctx.fastmcp.call_tool(name, arguments)
 
-            tool = Tool.from_function(
-                fn=call_tool,
-                name=self._call_tool_name,
-                description=_CALL_TOOL_DESCRIPTION,
+            self._call_tool = Tool.from_function(
+                fn=call_tool, name=self._call_tool_name, description=_CALL_TOOL_DESCRIPTION
             )
-            self._call_tool = tool
         return self._call_tool
 
     def _searchable_text(self, tool: Tool) -> str:
-        """Field-weighted index document: FastMCP's flat text (name + description +
-        param names/descriptions) PLUS boosted copies of the tool's own name, its
-        un-namespaced leaf, and its tags (which FastMCP otherwise never indexes) — and,
-        once, the tool's offline expansion text (synthetic user requests + keywords).
-        A skill document is unboosted name + description, padded to a length floor."""
+        """Field-weighted, stemmed index document (name/leaf/tags boosted + offline expansion)."""
         if tool.name.startswith(SKILL_PREFIX):
-            text = _stem_text(f"{tool.name.replace('-', ' ')} {tool.description}")
-            pad = max(0, _SKILL_DOC_TOKENS - len(text.split()))
-            return text + " skillpad" * pad
+            text = stem_text(f"{tool.name.replace('-', ' ')} {tool.description}")
+            return text + " skillpad" * max(0, _SKILL_DOC_TOKENS - len(text.split()))
         leaf = tool.name.split("_", 1)[-1] if "_" in tool.name else tool.name
         if self.community and self.community.backend_of(tool):
             fields = " ".join([tool.name, leaf, leaf.replace("_", " ")])
-            return self.community.document(tool, f" {fields}" * _FIELD_BOOST, _stem_text)
-        fields = " ".join([tool.name, leaf, leaf.replace("_", " "), *sorted(tool.tags)])
-        expansion = self.expansions.get(tool.name, "")
-        return _stem_text(
-            _extract_searchable_text(tool) + (f" {fields}" * _FIELD_BOOST) + f" {expansion}"
-        )
+            return self.community.document(tool, f" {fields}" * _FIELD_BOOST, stem_text)
+        fields = stem_text(" ".join([tool.name, leaf, leaf.replace("_", " "), *sorted(tool.tags)]))
+        expansion = stem_text(self.expansions.get(tool.name, ""))
+        base = stem_text(_extract_searchable_text(tool))
+        return f"{base}{f' {fields}' * _FIELD_BOOST} {expansion}".strip()
 
     async def _search(
         self, tools: Sequence[Tool], query: str, depth: int | None = None
     ) -> Sequence[Tool]:
-        """As ``BM25SearchTransform._search`` but index the field-weighted, stemmed
-        document and stem the query the same way, so a tool's own name/category outranks
-        prose that merely repeats the keyword and word-form mismatches stop hiding tools."""
+        """Field-weighted, stemmed BM25 with bounded catalog-hash cache (no X-GF-Skills thrash)."""
         current_hash = _catalog_hash(tools)
         if current_hash != self._last_hash:
-            documents = [self._searchable_text(t) for t in tools]
-            new_index = _BM25Index(self._index.k1, self._index.b)
-            if self.community:
-                new_index = self.community.index(self._index.k1, self._index.b, tools)
-            new_index.build(documents)
-            self._index, self._indexed_tools, self._last_hash = new_index, tools, current_hash
-        indices = self._index.query(_stem_text(query), depth or self._max_results)
-        return [self._indexed_tools[i] for i in indices]
+            cached = self._index_cache.get(current_hash)
+            if cached is not None:
+                self._index_cache.move_to_end(current_hash)
+                self._index, self._index_names = cached
+            else:
+                documents = [self._searchable_text(t) for t in tools]
+                new_index = (
+                    self.community.index(self._index.k1, self._index.b, tools)
+                    if self.community
+                    else _BM25Index(self._index.k1, self._index.b)
+                )
+                new_index.build(documents)
+                names = tuple(t.name for t in tools)
+                self._index, self._index_names = new_index, names
+                self._index_cache[current_hash] = (new_index, names)
+                if len(self._index_cache) > _MAX_INDEX_CACHE:
+                    self._index_cache.popitem(last=False)
+            self._last_hash = current_hash
+        indices = self._index.query(stem_text(query), depth or self._max_results)
+        by_name = {t.name: t for t in tools}
+        return [by_name[name] for i in indices if (name := self._index_names[i]) in by_name]
 
 
 def resolve_entrypoints(registry: list[BackendDef]) -> list[str]:

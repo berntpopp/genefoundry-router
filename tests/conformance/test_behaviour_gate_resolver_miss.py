@@ -128,3 +128,139 @@ def test_openai_compat_tools_are_exempt_from_provenance(monkeypatch: pytest.Monk
     rep = _run(monkeypatch, _not_found([{"tool": "search"}]), hit)
     assert rep.conformant, rep.failed
     assert not any("success carries _meta" in p for p in rep.passed)
+
+
+@pytest.mark.parametrize(
+    "valid_ts",
+    [
+        "2026-11-20T08:00:00Z",
+        "2026-11-20T08:00:00.123456Z",
+    ],
+)
+def test_provenance_accepts_valid_utc_z_timestamps(
+    monkeypatch: pytest.MonkeyPatch, valid_ts: str
+) -> None:
+    hit = {
+        "structuredContent": {
+            "success": True,
+            "result": {
+                "id": "MONDO:0009061",
+                "notes": [
+                    {
+                        "kind": "untrusted_text",
+                        "text": "Upstream note",
+                        "provenance": {
+                            "source": "mondo",
+                            "record_id": "MONDO:0009061",
+                            "retrieved_at": valid_ts,
+                        },
+                        "raw_sha256": "a" * 64,
+                    }
+                ],
+            },
+            "_meta": {**PROVENANCE, "retrieved_at": valid_ts},
+        }
+    }
+    rep = _run(monkeypatch, _not_found([{"tool": "search_diseases"}]), hit)
+    assert rep.conformant, rep.failed
+    assert any("_meta.retrieved_at is RFC 3339 UTC-Z" in p for p in rep.passed)
+    assert any("untrusted_text provenance.retrieved_at is RFC 3339 UTC-Z" in p for p in rep.passed)
+
+
+@pytest.mark.parametrize(
+    "bad_ts",
+    [
+        "2026-11-20T08:00:00+00:00",
+        "2026-11-20",
+        "2026-11-20 08:00:00Z",
+        "2026-11-20T08:00:00Z\n",
+        "not-a-timestamp",
+    ],
+)
+def test_provenance_rejects_non_utc_z_meta_retrieved_at(
+    monkeypatch: pytest.MonkeyPatch, bad_ts: str
+) -> None:
+    hit = {
+        "structuredContent": {
+            "success": True,
+            "result": {"id": "MONDO:0009061"},
+            "_meta": {**PROVENANCE, "retrieved_at": bad_ts},
+        }
+    }
+    rep = _run(monkeypatch, _not_found([{"tool": "search_diseases"}]), hit)
+    assert not rep.conformant
+    assert any("_meta.retrieved_at is RFC 3339 UTC-Z" in f for f in rep.failed), rep.failed
+
+
+@pytest.mark.parametrize(
+    "bad_prov",
+    [
+        {"source": "mondo", "record_id": "1", "retrieved_at": "2026-11-20T08:00:00+00:00"},
+        {"source": "mondo", "record_id": "1", "retrieved_at": "2026-11-20"},
+        {"source": "mondo", "record_id": "1"},
+        None,
+    ],
+)
+def test_provenance_rejects_non_utc_z_nested_untrusted_text(
+    monkeypatch: pytest.MonkeyPatch, bad_prov: Any
+) -> None:
+    hit = {
+        "structuredContent": {
+            "success": True,
+            "result": {
+                "nested": [
+                    {
+                        "summary": {
+                            "kind": "untrusted_text",
+                            "text": "Upstream note",
+                            "provenance": bad_prov,
+                            "raw_sha256": "a" * 64,
+                        }
+                    }
+                ]
+            },
+            "_meta": PROVENANCE,
+        }
+    }
+    rep = _run(monkeypatch, _not_found([{"tool": "search_diseases"}]), hit)
+    assert not rep.conformant
+    assert any(
+        "untrusted_text provenance.retrieved_at is RFC 3339 UTC-Z" in f for f in rep.failed
+    ), rep.failed
+
+
+def test_provenance_checks_nested_untrusted_text_inside_untrusted_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hit = {
+        "structuredContent": {
+            "success": True,
+            "result": {
+                "outer": {
+                    "kind": "untrusted_text",
+                    "text": "Outer note",
+                    "provenance": {
+                        "source": "mondo",
+                        "record_id": "1",
+                        "retrieved_at": "2026-11-20T08:00:00Z",
+                    },
+                    "inner": {
+                        "kind": "untrusted_text",
+                        "text": "Inner note",
+                        "provenance": {
+                            "source": "mondo",
+                            "record_id": "2",
+                            "retrieved_at": "2026-11-20T08:00:00+00:00",
+                        },
+                    },
+                }
+            },
+            "_meta": PROVENANCE,
+        }
+    }
+    rep = _run(monkeypatch, _not_found([{"tool": "search_diseases"}]), hit)
+    assert not rep.conformant
+    assert any(
+        "untrusted_text provenance.retrieved_at is RFC 3339 UTC-Z" in f and ".inner." in f
+        for f in rep.failed
+    ), rep.failed

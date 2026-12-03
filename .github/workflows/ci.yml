@@ -55,9 +55,18 @@ jobs:
           sudo mv actionlint /usr/local/bin/actionlint
           actionlint --version
 
-      # Static checks + a single parallel test run (xdist). Fast feedback on every PR.
-      - name: Run CI checks (format, lint, typecheck, tests)
+      # Static checks + a single parallel test run (xdist) on PRs; on push to main, run static
+      # checks + coverage + e2e once so pytest is not executed twice.
+      - name: Run CI checks (PR fast path)
+        if: github.event_name != 'push'
         run: make ci-local
+
+      - name: Run static checks, coverage gate, and e2e (push)
+        if: github.event_name == 'push'
+        run: |
+          make lint-all
+          make test-cov
+          make test-e2e
 
       # The envelope README's command lines, run over every vector with two more validators
       # (the Python one runs in ci-local). Needs the network, so it is not part of ci-local.
@@ -71,12 +80,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: make lint-action-versions
-
-      # Coverage gate runs only on push to main to avoid a second full test run on
-      # every PR iteration (concurrency-cancel + this split are the compute savers).
-      - name: Coverage gate
-        if: github.event_name == 'push'
-        run: make test-cov
 
   community-egress:
     # Federation Standard v1 §2 / #417: the documented host firewall plus the reachability

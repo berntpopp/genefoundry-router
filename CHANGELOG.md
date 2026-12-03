@@ -4,6 +4,23 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.14.21] - 2026-12-03
+
+### Added
+
+- **Singleflight coalescing and fast hit stamping in tool response cache.** `ToolResponseCache` and `ToolResponseCacheMiddleware` now coalesce concurrent misses on the same cache key (`_Inflight`), estimate entry sizes without full UTF-8 serialization (`_estimate_size`), stamp `cached=True` with a shallow top-level copy on hits (`_stamp_cached_hit`), and isolate exceptions across concurrent waiters.
+- **Per-request `get_tool()` memoization.** Added `RouterFastMCP` and `RequestToolCacheMiddleware` so middleware chains within a single `tools/call` reuse resolved tool metadata instead of repeating 30-provider fan-outs.
+- **UTC-Z timestamp and CORS preflight conformance checks.** `docs/conformance/behaviour.py` now validates RFC 3339 UTC-Z format for `_meta.retrieved_at` and nested `untrusted_text.provenance.retrieved_at`; `docs/conformance/conformance.py` and `genefoundry_router/conformance.py` verify that foreign-Origin CORS preflight `OPTIONS` requests are refused with 403 and no `Access-Control-Allow-Origin` header.
+
+### Changed
+
+- **Bounded BM25 index cache and extracted stemmer.** `tool_search.py` caches built BM25 indices by catalog hash (LRU) to avoid rebuilding on alternating `X-GF-Skills` requests, and `stem_text`/`_stem` live in `search_expansion.py`.
+- **CI single-pass push workflow and security timeouts.** `.github/workflows/ci.yml` runs static checks, coverage, and e2e in a single pass on push to `main` instead of running pytest twice; `.github/workflows/security.yml` sets `timeout-minutes: 15` on CodeQL and dependency-review jobs.
+
+### Fixed
+
+- **OpenAI strict-schema null stripping through `$ref` and union wrappers.** `schema_strict.py` unwraps `$ref`/`anyOf`/`oneOf` containers when stripping strict `None` sentinels and decoding JSON-string open maps, adds a `needs_strict_cleanup` fast-path guard, and applies cleanup inside `call_tool`.
+
 ## [0.14.20] - 2026-11-27
 
 ### Changed

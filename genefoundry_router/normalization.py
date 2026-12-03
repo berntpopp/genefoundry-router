@@ -44,7 +44,7 @@ async def _list_normalized_tools(
     if raw_tools is None:
         tools: list[Tool] = list(await server._list_tools())  # type: ignore[attr-defined]
     else:
-        tools = [t.model_copy(deep=True) for t in raw_tools]
+        tools = [t.model_copy() for t in raw_tools]
     transforms_list: list[Any] = getattr(server, "_transforms", server.transforms)
     for transform in transforms_list:
         if isinstance(transform, (BM25SearchTransform, RuntimeDriftGuard)):
