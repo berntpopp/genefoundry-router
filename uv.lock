@@ -614,7 +614,7 @@ wheels = [
 
 [[package]]
 name = "genefoundry-router"
-version = "0.14.21"
+version = "0.15.0"
 source = { editable = "." }
 dependencies = [
     { name = "asgi-correlation-id" },
