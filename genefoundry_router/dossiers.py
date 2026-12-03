@@ -11,18 +11,32 @@ from __future__ import annotations
 
 import asyncio
 import json
-import re
 import time
 from typing import Annotated, Any, Literal
 
 from fastmcp.server.context import Context
 from fastmcp.tools.base import Tool, ToolResult
-from mcp.types import TextContent
+from mcp.types import TextContent, ToolAnnotations
 from pydantic import Field
 
 from genefoundry_router.build_drift import check_batch_drift
+from genefoundry_router.dossier_reconcile import (
+    CANONICAL_VARIANT_RE,
+    disease_conflicts,
+    extract_canonical_variant,
+    extract_disease_identity,
+    extract_gene_identity,
+    gene_conflicts,
+    is_hpo_disease_curie,
+    variant_conflicts,
+)
 from genefoundry_router.next_tools import derive_next_tools
-from genefoundry_router.payload_distill import DetailMode, distill_payload
+from genefoundry_router.payload_distill import (
+    DetailMode,
+    distill_payload,
+    reset_detail_override,
+    set_detail_override,
+)
 
 DOSSIER_TOOL_NAMES: frozenset[str] = frozenset(
     {"gf_variant_dossier", "gf_gene_dossier", "gf_disease_dossier"}
@@ -42,11 +56,13 @@ DOSSIER_EXPANSIONS: dict[str, str] = {
     ),
 }
 
-_CANONICAL_VARIANT_RE = re.compile(
-    r"^(?:chr)?([0-9]{1,2}|X|Y|M|MT)-([0-9]+)-([ACGT]+)-([ACGT]+)$", re.I
-)
 _SUBCALL_TIMEOUT_S = 35.0
-_HIGH_AF_CONFLICT_THRESHOLD = 0.01  # ACMG BA1/BS1 stand-alone/strong benign frequency cue
+_DOSSIER_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=True,
+)
 
 
 def _unwrap(result: Any) -> tuple[bool, Any]:
@@ -67,15 +83,6 @@ def _unwrap(result: Any) -> tuple[bool, Any]:
         return (not is_err), payload
     is_err = isinstance(result, dict) and result.get("success") is False
     return (not is_err), result
-
-
-def _as_dict(val: Any) -> dict[str, Any]:
-    if isinstance(val, dict):
-        inner = val.get("result")
-        if isinstance(inner, dict):
-            return inner
-        return val
-    return {}
 
 
 async def _call_if_present(
@@ -99,191 +106,6 @@ async def _call_if_present(
         return name, False, None, "upstream_timeout"
     except Exception as exc:
         return name, False, None, type(exc).__name__
-
-
-def _extract_gnomad_af(payload: Any) -> float | None:
-    d = _as_dict(payload)
-    for key in ("af", "allele_frequency", "popmax_af", "max_af"):
-        val = d.get(key)
-        if isinstance(val, (int, float)):
-            return float(val)
-    for sub_key in ("joint", "exome", "genome", "frequencies", "overall"):
-        sub = d.get(sub_key)
-        if isinstance(sub, dict):
-            for key in ("af", "allele_frequency"):
-                val = sub.get(key)
-                if isinstance(val, (int, float)):
-                    return float(val)
-    return None
-
-
-def _extract_clinvar_sig(payload: Any) -> str:
-    d = _as_dict(payload)
-    for key in ("clinical_significance", "germline_classification", "classification"):
-        val = d.get(key)
-        if isinstance(val, str) and val:
-            return val
-        if isinstance(val, dict):
-            desc = val.get("description") or val.get("classification")
-            if isinstance(desc, str) and desc:
-                return desc
-    return ""
-
-
-def _variant_conflicts(
-    sections: dict[str, Any],
-    drift_warnings: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    conflicts: list[dict[str, Any]] = list(drift_warnings)
-    clinsig = _extract_clinvar_sig(sections.get("clinvar"))
-    clinsig_l = clinsig.lower()
-    af = _extract_gnomad_af(sections.get("gnomad"))
-
-    if "conflicting" in clinsig_l:
-        conflicts.append(
-            {
-                "code": "clinvar_conflicting_interpretations",
-                "severity": "warning",
-                "message": f"ClinVar reports conflicting interpretations ({clinsig}).",
-            }
-        )
-    if (
-        ("pathogenic" in clinsig_l and "benign" not in clinsig_l and "conflicting" not in clinsig_l)
-        and af is not None
-        and af >= _HIGH_AF_CONFLICT_THRESHOLD
-    ):
-        conflicts.append(
-            {
-                "code": "clinvar_gnomad_frequency_discordance",
-                "severity": "high",
-                "message": (
-                    f"ClinVar classification '{clinsig}' conflicts with elevated gnomAD "
-                    f"allele frequency ({af:.4g} >= {_HIGH_AF_CONFLICT_THRESHOLD})."
-                ),
-            }
-        )
-    return conflicts
-
-
-def _gene_conflicts(sections: dict[str, Any]) -> list[dict[str, Any]]:
-    conflicts: list[dict[str, Any]] = []
-    clingen_str = json.dumps(sections.get("clingen_validity") or {}, default=str).lower()
-    gencc_str = json.dumps(sections.get("gencc") or {}, default=str).lower()
-    if clingen_str != "{}" and gencc_str != "{}":
-        clingen_strong = any(k in clingen_str for k in ("definitive", "strong"))
-        gencc_weak = any(k in gencc_str for k in ("disputed", "refuted", "no known"))
-        clingen_weak = any(k in clingen_str for k in ("disputed", "refuted"))
-        gencc_strong = any(k in gencc_str for k in ("definitive", "strong"))
-        if (clingen_strong and gencc_weak) or (clingen_weak and gencc_strong):
-            conflicts.append(
-                {
-                    "code": "clingen_gencc_validity_discordance",
-                    "severity": "warning",
-                    "message": "ClinGen and GenCC contain discordant gene-disease validity tiers.",
-                }
-            )
-    return conflicts
-
-
-def _extract_gene_symbols(obj: Any) -> set[str]:
-    found: set[str] = set()
-
-    def _walk(node: Any, depth: int = 0) -> None:
-        if depth > 5 or len(found) >= 200:
-            return
-        if isinstance(node, list):
-            for item in node[:100]:
-                _walk(item, depth + 1)
-        elif isinstance(node, dict) and node.get("kind") != "untrusted_text":
-            for key in ("gene_symbol", "symbol", "hgnc_symbol"):
-                val = node.get(key)
-                if isinstance(val, str) and 1 <= len(val) <= 24:
-                    found.add(val.upper())
-            for k, v in node.items():
-                if k != "_meta" and isinstance(v, (dict, list)):
-                    _walk(v, depth + 1)
-
-    _walk(obj)
-    return found
-
-
-def _disease_conflicts(sections: dict[str, Any]) -> list[dict[str, Any]]:
-    hpo_genes = _extract_gene_symbols(sections.get("hpo_genes"))
-    orpha_genes = _extract_gene_symbols(sections.get("orphanet_genes"))
-    if hpo_genes and orpha_genes:
-        overlap = hpo_genes & orpha_genes
-        if not overlap:
-            return [
-                {
-                    "code": "disease_gene_set_disjoint",
-                    "severity": "warning",
-                    "message": (
-                        f"HPO ({len(hpo_genes)} genes) and Orphanet ({len(orpha_genes)} genes) "
-                        "returned disjoint gene sets; verify ontology xref alignment."
-                    ),
-                }
-            ]
-    return []
-
-
-def _extract_canonical_variant(variant: str, resolved_payload: Any) -> str:
-    m = _CANONICAL_VARIANT_RE.match(variant.strip())
-    if m:
-        chrom, pos, ref, alt = m.groups()
-        return f"{chrom.upper()}-{pos}-{ref.upper()}-{alt.upper()}"
-    d = _as_dict(resolved_payload)
-    for key in ("variant_id", "canonical_variant_id"):
-        val = d.get(key)
-        if isinstance(val, str) and _CANONICAL_VARIANT_RE.match(val):
-            return val
-    results = d.get("results") or d.get("matches") or d.get("variants")
-    if isinstance(results, list) and results and isinstance(results[0], dict):
-        val = results[0].get("variant_id") or results[0].get("id")
-        if isinstance(val, str) and _CANONICAL_VARIANT_RE.match(val):
-            return val
-    return variant.strip()
-
-
-def _extract_gene_identity(gene: str, resolved_payload: Any) -> tuple[str, str | None, str | None]:
-    d = _as_dict(resolved_payload)
-    symbol = d.get("symbol") or d.get("approved_symbol") or gene.strip().upper()
-    hgnc_id = d.get("hgnc_id")
-    ensembl_id = d.get("ensembl_gene_id") or d.get("ensembl_id")
-    if not isinstance(symbol, str) or not symbol:
-        symbol = gene.strip().upper()
-    return (
-        symbol,
-        hgnc_id if isinstance(hgnc_id, str) else None,
-        ensembl_id if isinstance(ensembl_id, str) else None,
-    )
-
-
-def _extract_disease_identity(
-    disease: str, resolved_payload: Any
-) -> tuple[str | None, str | None, str | None]:
-    d = _as_dict(resolved_payload)
-    mondo_id = d.get("mondo_id") or d.get("id")
-    if not isinstance(mondo_id, str):
-        results = d.get("results")
-        if isinstance(results, list) and results and isinstance(results[0], dict):
-            mondo_id = results[0].get("mondo_id") or results[0].get("id")
-            d = results[0]
-    omim_id = None
-    orpha_id = None
-    xrefs = d.get("xrefs") or d.get("cross_references") or []
-    if isinstance(xrefs, list):
-        for ref in xrefs:
-            s = ref if isinstance(ref, str) else (ref.get("id") if isinstance(ref, dict) else "")
-            if isinstance(s, str):
-                if s.upper().startswith("OMIM:") and omim_id is None:
-                    omim_id = s.upper()
-                elif s.upper().startswith(("ORPHA:", "ORPHANET:")) and orpha_id is None:
-                    orpha_id = s.upper()
-    return (
-        mondo_id if isinstance(mondo_id, str) else None,
-        omim_id,
-        orpha_id,
-    )
 
 
 def make_dossier_tools(
@@ -313,43 +135,60 @@ def make_dossier_tools(
                 "message": "variant must be a non-empty string (<= 256 characters).",
                 "_meta": {"source": "genefoundry-router", "dossier": "variant"},
             }
-        canonical = raw
-        resolved_section: Any = None
-        if not _CANONICAL_VARIANT_RE.match(raw):
-            _, ok, res_payload, _ = await _call_if_present(
-                ctx, resolve_target, "gnomad_resolve_variant_id", {"query": raw}
+        # Subcalls run un-pruned so the dossier owns distillation and omitted_transcripts accounting
+        # even when the caller also sent ``X-GF-Detail: summary``.
+        detail_token = set_detail_override("full")
+        try:
+            canonical = raw
+            resolved_section: Any = None
+            gnomad_build_args: dict[str, Any] = (
+                {"dataset": "gnomad_r2_1"} if assembly == "GRCh37" else {}
             )
-            if ok and res_payload is not None:
-                resolved_section = res_payload
-                canonical = _extract_canonical_variant(raw, res_payload)
-
-        mode_arg = "compact" if detail == "summary" else "full"
-        calls: list[tuple[str, str, dict[str, Any]]] = [
-            (
-                "vep",
-                "vep_annotate_variant",
-                {"variant": canonical, "assembly": assembly, "response_mode": mode_arg},
-            ),
-            (
-                "gnomad",
-                "gnomad_get_variant_frequencies",
-                {"variant_id": canonical, "response_mode": mode_arg},
-            ),
-            ("clinvar", "clinvar_get_variant", {"identifier": raw, "response_mode": mode_arg}),
-            ("litvar", "litvar_get_variant_literature", {"variant_id": raw}),
-        ]
-        if _CANONICAL_VARIANT_RE.match(canonical):
-            calls.append(
-                (
-                    "spliceai",
-                    "spliceai_predict_splicing",
-                    {"variant_id": canonical, "genome_build": assembly, "response_mode": mode_arg},
+            if not CANONICAL_VARIANT_RE.match(raw):
+                _, ok, res_payload, _ = await _call_if_present(
+                    ctx,
+                    resolve_target,
+                    "gnomad_resolve_variant_id",
+                    {"query": raw, **gnomad_build_args},
                 )
-            )
+                if ok and res_payload is not None:
+                    resolved_section = res_payload
+                    canonical = extract_canonical_variant(raw, res_payload)
 
-        outcomes = await asyncio.gather(
-            *(_call_if_present(ctx, resolve_target, tool, args) for _, tool, args in calls)
-        )
+            mode_arg = "compact" if detail == "summary" else "full"
+            calls: list[tuple[str, str, dict[str, Any]]] = [
+                (
+                    "vep",
+                    "vep_annotate_variant",
+                    {"variant": canonical, "assembly": assembly, "response_mode": mode_arg},
+                ),
+                (
+                    "gnomad",
+                    "gnomad_get_variant_frequencies",
+                    {"variant_id": canonical, "response_mode": mode_arg, **gnomad_build_args},
+                ),
+                ("clinvar", "clinvar_get_variant", {"identifier": raw, "response_mode": mode_arg}),
+                ("litvar", "litvar_get_variant_literature", {"variant_id": raw}),
+            ]
+            if CANONICAL_VARIANT_RE.match(canonical):
+                calls.append(
+                    (
+                        "spliceai",
+                        "spliceai_predict_splicing",
+                        {
+                            "variant_id": canonical,
+                            "genome_build": assembly,
+                            "response_mode": mode_arg,
+                        },
+                    )
+                )
+
+            outcomes = await asyncio.gather(
+                *(_call_if_present(ctx, resolve_target, tool, args) for _, tool, args in calls)
+            )
+        finally:
+            reset_detail_override(detail_token)
+
         sections: dict[str, Any] = {}
         missing: dict[str, str] = {}
         drift_inputs: list[tuple[str, dict[str, Any] | None, Any]] = []
@@ -364,7 +203,7 @@ def make_dossier_tools(
                 missing[slot] = err or "unavailable"
 
         drift = check_batch_drift(drift_inputs)
-        conflicts = _variant_conflicts(sections, drift)
+        conflicts = variant_conflicts(sections, drift)
         ns = available_namespaces() if callable(available_namespaces) else available_namespaces
         pinned = pinned_fn() if callable(pinned_fn) else pinned_fn
         envelope: dict[str, Any] = {
@@ -409,47 +248,60 @@ def make_dossier_tools(
                 "message": "gene must be a non-empty string (<= 128 characters).",
                 "_meta": {"source": "genefoundry-router", "dossier": "gene"},
             }
-        _, ok_hgnc, hgnc_payload, err_hgnc = await _call_if_present(
-            ctx, resolve_target, "hgnc_resolve_symbol", {"query": raw}
-        )
-        symbol, hgnc_id, ensembl_id = _extract_gene_identity(raw, hgnc_payload if ok_hgnc else None)
         mode_arg = "compact" if detail == "summary" else "full"
+        detail_token = set_detail_override("full")
+        try:
+            # Prefer hgnc_get_gene (returns ensembl_gene_id alongside symbol/hgnc_id);
+            # fall back to hgnc_resolve_symbol when only the resolver is mounted.
+            _, ok_hgnc, hgnc_payload, err_hgnc = await _call_if_present(
+                ctx, resolve_target, "hgnc_get_gene", {"query": raw, "response_mode": mode_arg}
+            )
+            if not ok_hgnc:
+                _, ok_hgnc, hgnc_payload, err_hgnc = await _call_if_present(
+                    ctx, resolve_target, "hgnc_resolve_symbol", {"query": raw}
+                )
+            symbol, hgnc_id, ensembl_id = extract_gene_identity(
+                raw, hgnc_payload if ok_hgnc else None
+            )
 
-        calls: list[tuple[str, str, dict[str, Any]]] = [
-            (
-                "clingen_validity",
-                "clingen_get_gene_validity",
-                {"gene_symbol": symbol, "response_mode": mode_arg},
-            ),
-            (
-                "clingen_dosage",
-                "clingen_get_gene_dosage",
-                {"gene_symbol": symbol, "response_mode": mode_arg},
-            ),
-            (
-                "gencc",
-                "gencc_get_gene_curations",
-                {"gene_symbol": symbol, "response_mode": mode_arg},
-            ),
-            ("gnomad", "gnomad_get_gene_details", {"gene_symbol": symbol}),
-            (
-                "hpo",
-                "hpo_get_phenotypes_for_gene",
-                {"gene": symbol, "limit": 20, "response_mode": mode_arg},
-            ),
-        ]
-        if ensembl_id:
-            calls.append(
+            calls: list[tuple[str, str, dict[str, Any]]] = [
+                (
+                    "clingen_validity",
+                    "clingen_get_gene_validity",
+                    {"gene_symbol": symbol, "response_mode": mode_arg},
+                ),
+                (
+                    "clingen_dosage",
+                    "clingen_get_gene_dosage",
+                    {"gene_symbol": symbol, "response_mode": mode_arg},
+                ),
+                (
+                    "gencc",
+                    "gencc_get_gene_curations",
+                    {"gene_symbol": symbol, "response_mode": mode_arg},
+                ),
+                (
+                    "gnomad",
+                    "gnomad_get_gene_details",
+                    {"gene": symbol, "response_mode": mode_arg},
+                ),
+                (
+                    "hpo",
+                    "hpo_get_phenotypes_for_gene",
+                    {"gene": symbol, "limit": 20, "response_mode": mode_arg},
+                ),
                 (
                     "gtex",
                     "gtex_get_median_expression_levels",
-                    {"gencode_id": [ensembl_id], "top_n": 10, "response_mode": mode_arg},
-                )
+                    {"gencode_id": [ensembl_id or symbol], "top_n": 10, "response_mode": mode_arg},
+                ),
+            ]
+            outcomes = await asyncio.gather(
+                *(_call_if_present(ctx, resolve_target, tool, args) for _, tool, args in calls)
             )
+        finally:
+            reset_detail_override(detail_token)
 
-        outcomes = await asyncio.gather(
-            *(_call_if_present(ctx, resolve_target, tool, args) for _, tool, args in calls)
-        )
         sections: dict[str, Any] = {}
         missing: dict[str, str] = {}
         if ok_hgnc and hgnc_payload is not None:
@@ -464,7 +316,7 @@ def make_dossier_tools(
             else:
                 missing[slot] = err or "unavailable"
 
-        conflicts = _gene_conflicts(sections)
+        conflicts = gene_conflicts(sections)
         ns = available_namespaces() if callable(available_namespaces) else available_namespaces
         pinned = pinned_fn() if callable(pinned_fn) else pinned_fn
         envelope: dict[str, Any] = {
@@ -506,43 +358,81 @@ def make_dossier_tools(
                 "message": "disease must be a non-empty string (<= 256 characters).",
                 "_meta": {"source": "genefoundry-router", "dossier": "disease"},
             }
-        _, ok_m, mondo_payload, err_m = await _call_if_present(
-            ctx, resolve_target, "mondo_resolve_disease", {"query": raw}
-        )
-        if not ok_m:
-            _, ok_m, mondo_payload, err_m = await _call_if_present(
-                ctx, resolve_target, "mondo_search_diseases", {"query": raw, "limit": 3}
-            )
-        mondo_id, omim_id, orpha_id = _extract_disease_identity(
-            raw, mondo_payload if ok_m else None
-        )
         mode_arg = "compact" if detail == "summary" else "full"
-        hpo_target = omim_id or orpha_id or mondo_id or raw
-        orpha_target = orpha_id or raw
+        detail_token = set_detail_override("full")
+        try:
+            # Prefer mondo_get_disease (returns grouped OMIM/ORPHA xrefs + causal_genes);
+            # fall back to mondo_resolve_disease / mondo_search_diseases when unavailable.
+            _, ok_m, mondo_payload, err_m = await _call_if_present(
+                ctx, resolve_target, "mondo_get_disease", {"term": raw, "response_mode": mode_arg}
+            )
+            used_get_disease = ok_m
+            if not ok_m:
+                _, ok_m, mondo_payload, err_m = await _call_if_present(
+                    ctx, resolve_target, "mondo_resolve_disease", {"query": raw}
+                )
+            if not ok_m:
+                _, ok_m, mondo_payload, err_m = await _call_if_present(
+                    ctx, resolve_target, "mondo_search_diseases", {"query": raw, "limit": 3}
+                )
+            mondo_id, omim_id, orpha_id = extract_disease_identity(
+                raw, mondo_payload if ok_m else None
+            )
+            # If resolve/search returned a MONDO ID without xrefs, fetch the full record once.
+            if ok_m and not used_get_disease and mondo_id and omim_id is None and orpha_id is None:
+                _, ok_full, full_payload, _ = await _call_if_present(
+                    ctx,
+                    resolve_target,
+                    "mondo_get_disease",
+                    {"term": mondo_id, "response_mode": mode_arg},
+                )
+                if ok_full and full_payload is not None:
+                    mondo_payload = full_payload
+                    mondo_id, omim_id, orpha_id = extract_disease_identity(raw, full_payload)
 
-        calls: list[tuple[str, str, dict[str, Any]]] = [
-            (
-                "hpo_genes",
-                "hpo_get_genes_for_disease",
-                {"disease_id": hpo_target, "limit": 30, "response_mode": mode_arg},
-            ),
-            (
-                "orphanet_genes",
-                "orphanet_get_disease_genes",
-                {"term": orpha_target, "response_mode": mode_arg},
-            ),
-            (
-                "orphanet_search",
-                "orphanet_search_diseases",
-                {"query": raw, "limit": 5, "response_mode": mode_arg},
-            ),
-            ("panelapp", "panelapp_search_panels", {"query": raw}),
-        ]
-        outcomes = await asyncio.gather(
-            *(_call_if_present(ctx, resolve_target, tool, args) for _, tool, args in calls)
-        )
+            hpo_target = omim_id or orpha_id or (raw if is_hpo_disease_curie(raw) else None)
+            orpha_target = orpha_id or raw
+            clingen_args: dict[str, Any] = (
+                {"mondo": mondo_id, "response_mode": mode_arg}
+                if mondo_id
+                else {"disease": raw, "response_mode": mode_arg}
+            )
+
+            calls: list[tuple[str, str, dict[str, Any]]] = []
+            missing: dict[str, str] = {}
+            if hpo_target is not None:
+                calls.append(
+                    (
+                        "hpo_genes",
+                        "hpo_get_genes_for_disease",
+                        {"disease_id": hpo_target, "limit": 30, "response_mode": mode_arg},
+                    )
+                )
+            else:
+                missing["hpo_genes"] = "no_hpo_disease_curie"
+            calls.extend(
+                [
+                    (
+                        "orphanet_genes",
+                        "orphanet_get_disease_genes",
+                        {"term": orpha_target, "response_mode": mode_arg},
+                    ),
+                    (
+                        "orphanet_search",
+                        "orphanet_search_diseases",
+                        {"query": raw, "limit": 5, "response_mode": mode_arg},
+                    ),
+                    ("clingen_validity", "clingen_search_validity", clingen_args),
+                    ("panelapp", "panelapp_search_panels", {"query": raw}),
+                ]
+            )
+            outcomes = await asyncio.gather(
+                *(_call_if_present(ctx, resolve_target, tool, args) for _, tool, args in calls)
+            )
+        finally:
+            reset_detail_override(detail_token)
+
         sections: dict[str, Any] = {}
-        missing: dict[str, str] = {}
         if ok_m and mondo_payload is not None:
             sections["mondo"] = mondo_payload
         else:
@@ -555,8 +445,10 @@ def make_dossier_tools(
             else:
                 missing[slot] = err or "unavailable"
 
-        conflicts = _disease_conflicts(sections)
-        return {
+        conflicts = disease_conflicts(sections)
+        ns = available_namespaces() if callable(available_namespaces) else available_namespaces
+        pinned = pinned_fn() if callable(pinned_fn) else pinned_fn
+        envelope: dict[str, Any] = {
             "success": bool(sections),
             "query": raw,
             "canonical": {"mondo_id": mondo_id, "omim_id": omim_id, "orpha_id": orpha_id},
@@ -571,15 +463,30 @@ def make_dossier_tools(
                 "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
             },
         }
+        next_hints = derive_next_tools(
+            "gf_disease_dossier", envelope, available_namespaces=ns, pinned=pinned
+        )
+        if next_hints:
+            envelope["_meta"]["next_tools"] = next_hints
+        return envelope
 
     return {
         "gf_variant_dossier": Tool.from_function(
-            fn=gf_variant_dossier, name="gf_variant_dossier", output_schema=None
+            fn=gf_variant_dossier,
+            name="gf_variant_dossier",
+            output_schema=None,
+            annotations=_DOSSIER_ANNOTATIONS,
         ),
         "gf_gene_dossier": Tool.from_function(
-            fn=gf_gene_dossier, name="gf_gene_dossier", output_schema=None
+            fn=gf_gene_dossier,
+            name="gf_gene_dossier",
+            output_schema=None,
+            annotations=_DOSSIER_ANNOTATIONS,
         ),
         "gf_disease_dossier": Tool.from_function(
-            fn=gf_disease_dossier, name="gf_disease_dossier", output_schema=None
+            fn=gf_disease_dossier,
+            name="gf_disease_dossier",
+            output_schema=None,
+            annotations=_DOSSIER_ANNOTATIONS,
         ),
     }

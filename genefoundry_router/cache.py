@@ -129,7 +129,9 @@ class ToolResponseCache:
         self._lock = threading.Lock()
         self._hits: int = 0
         self._misses: int = 0
-        self._wal: SqliteWalStore | None = SqliteWalStore(sqlite_path) if sqlite_path else None
+        self._wal: SqliteWalStore | None = (
+            SqliteWalStore(sqlite_path, stale_ttl=self.stale_ttl) if sqlite_path else None
+        )
 
         if registry:
             for backend in registry:
@@ -198,6 +200,27 @@ class ToolResponseCache:
             self._stored_bytes = max(0, self._stored_bytes - removed.stored_bytes)
         return removed
 
+    def _insert_entry_locked(self, key: str, entry: CacheEntry, now_mono: float) -> None:
+        self._evict_entry_locked(key)
+        if len(self._entries) >= self.max_size or (
+            self.max_bytes > 0 and self._total_bytes + entry.size_bytes > self.max_bytes
+        ):
+            expired = [
+                k for k, v in self._entries.items() if now_mono >= v.expires_at + self.stale_ttl
+            ]
+            for k in expired:
+                self._evict_entry_locked(k)
+            while self._entries and (
+                len(self._entries) >= self.max_size
+                or (self.max_bytes > 0 and self._total_bytes + entry.size_bytes > self.max_bytes)
+            ):
+                oldest_key = next(iter(self._entries))
+                self._evict_entry_locked(oldest_key)
+        self._entries[key] = entry
+        self._total_bytes += entry.size_bytes
+        self._stored_bytes += entry.stored_bytes
+        self._entries.move_to_end(key)
+
     def _get_by_key(self, key: str, tool_name: str, *, allow_stale: bool = False) -> Any | None:
         now_mono = time.monotonic()
         stale = False
@@ -244,10 +267,8 @@ class ToolResponseCache:
                         stored_bytes=len(payload),
                     )
                     with self._lock:
-                        self._entries[key] = entry
-                        self._total_bytes += sz
-                        self._stored_bytes += len(payload)
-                        self._entries.move_to_end(key)
+                        if self.max_size > 0:
+                            self._insert_entry_locked(key, entry, now_mono)
                         self._hits += 1
 
         if entry is None:
@@ -296,37 +317,18 @@ class ToolResponseCache:
         fallback = None if payload is not None else _clone_result(result)
         stored_bytes = len(payload) if payload is not None else size_bytes
 
+        entry = CacheEntry(
+            payload=payload,
+            fallback=fallback,
+            expires_at=now_mono + ttl,
+            created_at=now_wall,
+            tool_name=tool_name,
+            namespace=ns,
+            size_bytes=size_bytes,
+            stored_bytes=stored_bytes,
+        )
         with self._lock:
-            self._evict_entry_locked(key)
-
-            if len(self._entries) >= self.max_size or (
-                self.max_bytes > 0 and self._total_bytes + size_bytes > self.max_bytes
-            ):
-                expired = [
-                    k for k, v in self._entries.items() if now_mono >= v.expires_at + self.stale_ttl
-                ]
-                for k in expired:
-                    self._evict_entry_locked(k)
-                while self._entries and (
-                    len(self._entries) >= self.max_size
-                    or (self.max_bytes > 0 and self._total_bytes + size_bytes > self.max_bytes)
-                ):
-                    oldest_key = next(iter(self._entries))
-                    self._evict_entry_locked(oldest_key)
-
-            self._entries[key] = CacheEntry(
-                payload=payload,
-                fallback=fallback,
-                expires_at=now_mono + ttl,
-                created_at=now_wall,
-                tool_name=tool_name,
-                namespace=ns,
-                size_bytes=size_bytes,
-                stored_bytes=stored_bytes,
-            )
-            self._total_bytes += size_bytes
-            self._stored_bytes += stored_bytes
-            self._entries.move_to_end(key)
+            self._insert_entry_locked(key, entry, now_mono)
 
         if self._wal is not None and payload is not None:
             self._wal.put(key, tool_name, ns, payload, size_bytes, now_wall, now_wall + ttl)
@@ -467,7 +469,7 @@ class ToolResponseCacheMiddleware(Middleware):
                     await inflight.event.wait()
                 finally:
                     inflight.waiters -= 1
-                cached = self.cache._get_by_key(key, name)
+                cached = self.cache._get_by_key(self.cache._scoped_key(name, arguments), name)
                 if cached is not None:
                     return cached
                 if inflight.shared_result is not _UNSET:
@@ -495,15 +497,13 @@ class ToolResponseCacheMiddleware(Middleware):
                         flight.error_result = _clone_result(result)
                 else:
                     res_ver = _extract_result_data_version(result)
-                    store_key = key
                     if res_ver and self.cache.get_backend_version(ns) != res_ver:
                         self.cache.set_backend_version(ns, res_ver)
-                        store_key = self.cache._scoped_key(name, arguments)
-                    if (
-                        not self.cache._set_by_key(store_key, name, result, ttl, check_error=False)
-                        and flight.waiters > 0
-                    ):
-                        # Valid but uncached (e.g. > max_entry_bytes or max_size=0): share with waiters.
+                    # Always recompute store_key: X-GF-Data-Version HTTP hook or _meta.data_version
+                    # may have updated the namespace version while call_next was in flight.
+                    store_key = self.cache._scoped_key(name, arguments)
+                    stored = self.cache._set_by_key(store_key, name, result, ttl, check_error=False)
+                    if flight.waiters > 0 and (not stored or store_key != key):
                         flight.shared_result = _clone_result(result)
                 return result
             except Exception as exc:

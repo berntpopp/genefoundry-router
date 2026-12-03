@@ -181,12 +181,12 @@ def derive_next_tools(
         _add(
             "mavedb_search_score_sets",
             "Search MaveDB multiplexed functional assays (ACMG PS3/BS3 evidence).",
-            {"query": gene},
+            {"targets": [gene]},
         )
         _add(
             "metadome_resolve_transcript",
             "Locate transcript for MetaDome regional missense tolerance (PM1).",
-            {"gene_symbol": gene},
+            {"query": gene},
         )
 
     if is_vus and variant_id and current_ns != "litvar":
@@ -198,7 +198,7 @@ def derive_next_tools(
 
     if sig["somatic"] and gene:
         _add(
-            "civic_search_evidence",
+            "civic_get_gene",
             "Somatic annotation present; query CIViC AMP/ASCO/CAP clinical evidence.",
             {"gene": gene},
         )
