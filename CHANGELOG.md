@@ -4,6 +4,13 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.5] - 2026-12-07
+
+### Changed
+
+- **Re-pin fleet drift baseline to `fleet-2026-12-07b`.** Strict release-candidate capture across all 30 live `-link` backends (`+0 -0 ~0` tool diff across 344 tools): `genereviews-link v5.5.5` and `pubtator-link v8.0.5` (runtime `filelock 4.3.3` + `gunicorn 27.0.1`), plus base-image refresh & Deploy Contract v1 alignment across `ucsc-link v0.8.3`, `strchive-link v0.4.3`, `mitomap-link v0.4.5`, `pgscatalog-link v0.5.4`, `civic-link v0.3.3`, `cbioportal-link v0.4.3`, `opentargets-link v0.3.3`, and `moalmanac-link v0.4.2`.
+- **Security & dependency refresh (#454).** Upgraded `uv.lock` (`filelock 4.3.3`, `fastmcp 4.2.7`, `cryptography 51.0.1`, `authlib 1.9.11`), replaced raw invisible-char regex in `community_guard.py` with `str.translate` (resolving CodeQL #8), and bumped 6 SHA-pinned GitHub Actions.
+
 ## [0.16.4] - 2026-12-07
 
 ### Changed

@@ -13,25 +13,19 @@ RELEASE_CANDIDATE = Path("ci/release-candidate-fleet.json")
 RELEASE_INVENTORY = Path("ci/release-candidate-inventory.json")
 APPLICATION_RELEASES = Path("ci/fleet-application-releases.json")
 
-# fleet-2026-12-07: strict capture of 30 verified signed backend releases (autopvs1 4.3.5, vep 1.3.5
-# surfacing LoF/NMD/SpliceAI in vep:annotate_variant, plus 2026-12-03 wave across all remaining 28
-# backends including 7 new data bundles). Previous: fleet-2026-11-26 (strict capture of 30 verified
-# signed backend releases for Response-Envelope v1.2, 16 then patched; metadome and pubtator tool
-# renames). Previous: fleet-2026-11-22b (ucsc,
-# gtex, stringdb, clinvar, spliceai, gnomad, vep, mondo re-released); fleet-2026-11-22 (autopvs1, civic,
-# clingen, clinpgx, clinvar, genereviews, gnomad, litvar, mavedb, moalmanac, pubtator, spliceai,
-# vep re-released); fleet-2026-11-20b (clinvar, vep, mondo, hpo, ucsc re-released; civic,
-# cbioportal, opentargets, moalmanac added); fleet-2026-11-20
-# (nine re-released for
-# foreign-identifier handling and batch pointers: hgnc, hpo, clingen, orphanet, uniprot, gnomad,
-# litvar, stringdb, genereviews).
+# fleet-2026-12-07b: strict capture of 30 verified signed backend releases (+0 -0 ~0 tool diff;
+# runtime filelock 4.3.3 + gunicorn 27.0.1 on genereviews v5.5.5 and pubtator v8.0.5, plus
+# python:3.14-slim base-image refresh & Deploy Contract v1 alignment on ucsc v0.8.3, strchive
+# v0.4.3, mitomap v0.4.5, pgscatalog v0.5.4, civic v0.3.3, cbioportal v0.4.3, opentargets v0.3.3,
+# moalmanac v0.4.2). Previous: fleet-2026-12-07 (autopvs1 4.3.5, vep 1.3.5 LoF/NMD/SpliceAI, 7 new
+# data bundles); fleet-2026-11-26 (Response-Envelope v1.2).
 # Updating these four hashes adopts the reviewed fleet atomically with its captured evidence;
 # they must never move independently merely to make a failing check pass.
 HISTORICAL_EVIDENCE_SHA256 = {
-    APPLICATION_RELEASES: "1411e61ee9caba6842c62e0cb1e892e6bb1f919d652c53ff1cf7d7f85f743369",
-    RELEASE_INVENTORY: "a47e09ce7e21fa4048ae9fd70420d6304a8ac5376615517fba601ab7a7f5cca5",
-    RELEASE_CANDIDATE: "5b1c692307bf57b3e81bf41e3349c0eea6dc785fbc0785b040dd27e31a475e82",
-    BASELINE: "5b1c692307bf57b3e81bf41e3349c0eea6dc785fbc0785b040dd27e31a475e82",
+    APPLICATION_RELEASES: "24a0184ff29a8e71f820a9dcc55bcd38333dc2a2204647eeb3b16beb16c014f6",
+    RELEASE_INVENTORY: "a93c28108f7723f99978780c0a1400ca41d2ab22c3f7233884cbba2ff6a45a42",
+    RELEASE_CANDIDATE: "7d58e9aa2604d7594c2e23c435533ae380d3d448b6db27ed0048cdc72e4b9a4a",
+    BASELINE: "7d58e9aa2604d7594c2e23c435533ae380d3d448b6db27ed0048cdc72e4b9a4a",
 }
 
 

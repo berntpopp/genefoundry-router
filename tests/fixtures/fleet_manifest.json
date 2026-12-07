@@ -1,6 +1,6 @@
 {
   "snapshot_meta": {
-    "captured_at": "2026-12-07T16:31:31Z",
+    "captured_at": "2026-12-07T22:27:08Z",
     "source": "live",
     "router_servers_file": "servers.yaml",
     "release_candidate": null
@@ -1547,7 +1547,7 @@
       ]
     },
     "ucsc": {
-      "version": "0.8.1",
+      "version": "0.8.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -8057,7 +8057,7 @@
       ]
     },
     "strchive": {
-      "version": "0.4.2",
+      "version": "0.4.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -9395,7 +9395,7 @@
       ]
     },
     "genereviews": {
-      "version": "5.5.3",
+      "version": "5.5.5",
       "tools": [
         {
           "name": "search_genereviews",
@@ -10351,7 +10351,7 @@
       ]
     },
     "pubtator": {
-      "version": "8.0.4",
+      "version": "8.0.5",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -13850,7 +13850,7 @@
       ]
     },
     "mitomap": {
-      "version": "0.4.3",
+      "version": "0.4.5",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -21370,7 +21370,7 @@
       ]
     },
     "pgscatalog": {
-      "version": "0.5.2",
+      "version": "0.5.4",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -21749,7 +21749,7 @@
       ]
     },
     "civic": {
-      "version": "0.3.2",
+      "version": "0.3.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -22329,7 +22329,7 @@
       ]
     },
     "cbioportal": {
-      "version": "0.4.1",
+      "version": "0.4.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -22824,7 +22824,7 @@
       ]
     },
     "opentargets": {
-      "version": "0.3.2",
+      "version": "0.3.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -23179,7 +23179,7 @@
       ]
     },
     "moalmanac": {
-      "version": "0.4.1",
+      "version": "0.4.2",
       "tools": [
         {
           "name": "get_server_capabilities",
