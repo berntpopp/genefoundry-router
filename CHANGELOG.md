@@ -4,6 +4,12 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-12-07
+
+### Fixed
+
+- **Upstream health probes are never cached (#450).** `autopvs1_get_server_health` and `vep_check_upstream_health` were cached for the backend TTL (24 h for autopvs1), so an outage or recovery showed a stale `upstream_reachable` with `cached: true` (autopvs1-link#202).
+
 ## [0.16.2] - 2026-12-07
 
 ### Fixed
