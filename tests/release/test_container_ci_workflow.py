@@ -176,6 +176,8 @@ def test_ci_cache_scope_binds_all_build_inputs_and_is_bounded() -> None:
     assert "linux/amd64" in run_text
     assert "docker buildx version" in run_text
     assert "sha256sum uv.lock" in run_text
+    assert 'os_day="$(date -u +%Y%m%d)"' in run_text
+    assert '-${os_day}"' in run_text
     build = next(
         step
         for step in _steps(workflow)
