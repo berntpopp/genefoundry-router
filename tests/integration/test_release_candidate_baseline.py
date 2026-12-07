@@ -13,8 +13,11 @@ RELEASE_CANDIDATE = Path("ci/release-candidate-fleet.json")
 RELEASE_INVENTORY = Path("ci/release-candidate-inventory.json")
 APPLICATION_RELEASES = Path("ci/fleet-application-releases.json")
 
-# fleet-2026-11-26: strict capture of 30 verified signed backend releases (all 30 re-released for
-# Response-Envelope v1.2, 16 then patched; metadome and pubtator tool renames). Previous: fleet-2026-11-22b (ucsc,
+# fleet-2026-12-07: strict capture of 30 verified signed backend releases (autopvs1 4.3.5, vep 1.3.5
+# surfacing LoF/NMD/SpliceAI in vep:annotate_variant, plus 2026-12-03 wave across all remaining 28
+# backends including 7 new data bundles). Previous: fleet-2026-11-26 (strict capture of 30 verified
+# signed backend releases for Response-Envelope v1.2, 16 then patched; metadome and pubtator tool
+# renames). Previous: fleet-2026-11-22b (ucsc,
 # gtex, stringdb, clinvar, spliceai, gnomad, vep, mondo re-released); fleet-2026-11-22 (autopvs1, civic,
 # clingen, clinpgx, clinvar, genereviews, gnomad, litvar, mavedb, moalmanac, pubtator, spliceai,
 # vep re-released); fleet-2026-11-20b (clinvar, vep, mondo, hpo, ucsc re-released; civic,
@@ -25,10 +28,10 @@ APPLICATION_RELEASES = Path("ci/fleet-application-releases.json")
 # Updating these four hashes adopts the reviewed fleet atomically with its captured evidence;
 # they must never move independently merely to make a failing check pass.
 HISTORICAL_EVIDENCE_SHA256 = {
-    APPLICATION_RELEASES: "64fccf5f6dcfacba8f83b0243406f1705746cf5a70837a512129f039b29ea9c7",
-    RELEASE_INVENTORY: "8b3f84c0023684ad17da27954efd52508c38ca9459e7612935127baf561175f9",
-    RELEASE_CANDIDATE: "a7446bda1c19026d43efcf91b1903139a718bfa338f4d045c7366b42be322f8a",
-    BASELINE: "a7446bda1c19026d43efcf91b1903139a718bfa338f4d045c7366b42be322f8a",
+    APPLICATION_RELEASES: "1411e61ee9caba6842c62e0cb1e892e6bb1f919d652c53ff1cf7d7f85f743369",
+    RELEASE_INVENTORY: "a47e09ce7e21fa4048ae9fd70420d6304a8ac5376615517fba601ab7a7f5cca5",
+    RELEASE_CANDIDATE: "5b1c692307bf57b3e81bf41e3349c0eea6dc785fbc0785b040dd27e31a475e82",
+    BASELINE: "5b1c692307bf57b3e81bf41e3349c0eea6dc785fbc0785b040dd27e31a475e82",
 }
 
 

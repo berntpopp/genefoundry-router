@@ -4,6 +4,12 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.4] - 2026-12-07
+
+### Changed
+
+- **Re-pin fleet drift baseline to `fleet-2026-12-07`.** Strict release-candidate capture across all 30 deployed `-link` backends (344 tools): `autopvs1-link v4.3.5`, `vep-link v1.3.5` (reviewed single-tool definition update on `vep_annotate_variant` surfacing `LoF`, `NMD`, and `SpliceAI`), and the 2026-12-03 wave across all remaining 28 backends (including 7 refreshed data bundles: ClinGen, ClinVar `bundle-2026-11-30`, GenCC, HGNC, MGI, MITOMAP, Mondo).
+
 ## [0.16.3] - 2026-12-07
 
 ### Fixed

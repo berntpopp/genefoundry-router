@@ -8696,7 +8696,7 @@
       "response_mode": "Verbosity tier: minimal (identity only), compact (default; representative transcript + frequencies), standard (filtered transcripts), or full (raw-ish payload). Position scores (CADD/GERP) appear once under position_scores at all tiers above minimal.",
       "transcripts": "standard-tier only: 'auto' (default) drops uninformative MODIFIER neighbour transcripts, collapses identical-effect isoforms (equivalent_transcript_ids), and caps to the most severe; 'all' returns every transcript uncollapsed. Each variant carries its own transcripts_summary {shown,collapsed,total} when filtered.",
       "allele": "Optional ALT filter for a multi-allelic input: an ALT base (e.g. 'A') or a full CHR-POS-REF-ALT. Omit to annotate every ALT allele (each as an entry in results[]).",
-      "vep_options": "Optional VEP flag overrides (keys must be in the allowlist; call get_capabilities for the set). Plugins like SpliceAI / dbNSFP are instance-dependent."
+      "vep_options": "Optional VEP flag overrides (keys must be in the allowlist; call get_capabilities for the set). LoF=1 (LOFTEE), NMD=1 (GRCh38 only) and SpliceAI=1 add lof/lof_filter/lof_flags/lof_info, nmd and spliceai to each transcript."
     },
     "enums": {
       "assembly": [

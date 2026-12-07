@@ -1,60 +1,60 @@
 {
   "snapshot_meta": {
-    "captured_at": "2026-11-26T16:54:28Z",
+    "captured_at": "2026-12-07T16:31:29Z",
     "source": "release-candidate",
     "router_servers_file": "servers.yaml",
     "release_candidate": {
-      "identity": "fleet-2026-11-26",
+      "identity": "fleet-2026-12-07",
       "backends": {
         "autopvs1": {
           "endpoint": "https://autopvs1-link.genefoundry.org/mcp",
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/autopvs1-link",
-            "version": "4.3.2",
+            "version": "4.3.5",
             "source": {
-              "tag": "v4.3.2",
-              "revision": "026da6e6a91f5897aad8fedad78946d6be84d31a"
+              "tag": "v4.3.5",
+              "revision": "c8748210657a754191468d817d12e23ed7a70c91"
             },
             "image": {
               "name": "ghcr.io/berntpopp/autopvs1-link",
-              "digest": "sha256:b2e7b7ae6d0b44e47238012249533d2e2cdc7a4478ed6fc53b926652687a0aa8",
+              "digest": "sha256:b3f96a8ceaf0976dd35168a4f01d93e33210bbca7edb083d3cbe20458d4afde8",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:b2e7b7ae6d0b44e47238012249533d2e2cdc7a4478ed6fc53b926652687a0aa8"
+                  "digest": "sha256:b3f96a8ceaf0976dd35168a4f01d93e33210bbca7edb083d3cbe20458d4afde8"
                 }
               ]
             },
             "workflow": {
               "caller": "berntpopp/autopvs1-link/.github/workflows/container-release.yml",
               "standard": "berntpopp/genefoundry-router/.github/workflows/_container-release.yml",
-              "standard_revision": "2cd86e35373cc7b1bdd8686ed9c69ca584b00ed9"
+              "standard_revision": "1036947aa48dc48c8371d64a83c4bc513bca2bce"
             },
             "mcp": {
               "definitions_sha256": "eac24c93d1d32598520ae5fcf8b9e9593ec80d7e1bfc16a9b13b460c675455d2",
-              "capture_context_sha256": "de5873ad728618bdf7a940b6f8b4e174ac1e0532211014664be41274d2144ac9",
+              "capture_context_sha256": "8e87cb00ff79e6fc5fac4ea4dcb7829dff2e61b9beaa742e6681aad73b52c79b",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "1483496a874c78fc5ac8fcb8a14dd5ce617b84b026e2a109ce8c38adfe9bbbd0",
-              "scanner_evidence_sha256": "bd83e7784d862f14e759f3477d2e3c002c4367f3e1c13480f3984c8a49c1d44a",
-              "attestation_bundle_sha256": "adcfc9c261c7c66d1775ec71a118de5a4ac1cff0a18a866b4744ce0e2f5d9fd5",
-              "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "a62bef5df8db5577f11352ba9576ef57284ca5fef7de92b0c8689f41f510123b"
+              "database_updated_at": "2026-12-07T01:06:13.139285Z",
+              "sbom_sha256": "3a9bc72ee757b5b63c8d70d8c0361dd391d240f7ce5e29d65d4782517972ce2c",
+              "scanner_evidence_sha256": "74f7305a279062f8b07e921dbbc31a9c0dced6797e1034f9ccd1dca547e6d125",
+              "attestation_bundle_sha256": "bc9262d37340323a1e67905ec997d9c5802156d1180c977baa336087b27ca484",
+              "trusted_root_sha256": "b751601b8a079b8cbacff365715fa4f4dd769f90aed105cf517debc3903fcd91",
+              "verification_sha256": "01154e6ca1fcdeb9c101e006a6cd811e0cd02026e5cee2e09c4e8c965ce54c59"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:b2e7b7ae6d0b44e47238012249533d2e2cdc7a4478ed6fc53b926652687a0aa8",
-              "sbom.spdx.json": "sha256:1483496a874c78fc5ac8fcb8a14dd5ce617b84b026e2a109ce8c38adfe9bbbd0",
+              "image-manifest.json": "sha256:b3f96a8ceaf0976dd35168a4f01d93e33210bbca7edb083d3cbe20458d4afde8",
+              "sbom.spdx.json": "sha256:3a9bc72ee757b5b63c8d70d8c0361dd391d240f7ce5e29d65d4782517972ce2c",
               "mcp-definitions.json": "sha256:eac24c93d1d32598520ae5fcf8b9e9593ec80d7e1bfc16a9b13b460c675455d2",
-              "mcp-capture-context.json": "sha256:de5873ad728618bdf7a940b6f8b4e174ac1e0532211014664be41274d2144ac9",
-              "trivy.json": "sha256:bd83e7784d862f14e759f3477d2e3c002c4367f3e1c13480f3984c8a49c1d44a",
-              "attestation-bundle.json": "sha256:adcfc9c261c7c66d1775ec71a118de5a4ac1cff0a18a866b4744ce0e2f5d9fd5",
-              "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:a62bef5df8db5577f11352ba9576ef57284ca5fef7de92b0c8689f41f510123b"
+              "mcp-capture-context.json": "sha256:8e87cb00ff79e6fc5fac4ea4dcb7829dff2e61b9beaa742e6681aad73b52c79b",
+              "trivy.json": "sha256:74f7305a279062f8b07e921dbbc31a9c0dced6797e1034f9ccd1dca547e6d125",
+              "attestation-bundle.json": "sha256:bc9262d37340323a1e67905ec997d9c5802156d1180c977baa336087b27ca484",
+              "trusted-root.json": "sha256:b751601b8a079b8cbacff365715fa4f4dd769f90aed105cf517debc3903fcd91",
+              "verification.json": "sha256:01154e6ca1fcdeb9c101e006a6cd811e0cd02026e5cee2e09c4e8c965ce54c59"
             },
             "data_requirements": {
               "mode": "none",
@@ -67,18 +67,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/cbioportal-link",
-            "version": "0.4.0",
+            "version": "0.4.1",
             "source": {
-              "tag": "v0.4.0",
-              "revision": "f67f558ea532c68dc621437fc8490504451cbd0c"
+              "tag": "v0.4.1",
+              "revision": "a7205fd1733789a49f2795356af6fd382f25fe8e"
             },
             "image": {
               "name": "ghcr.io/berntpopp/cbioportal-link",
-              "digest": "sha256:50a5007464df076eac3bd47fe2d605a3d152620433be4daa3c8e19405d50fb22",
+              "digest": "sha256:698f30948dd8a94dda4b194404ff3de51ec661f4d1ca9faf13c4e6c145393dc7",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:50a5007464df076eac3bd47fe2d605a3d152620433be4daa3c8e19405d50fb22"
+                  "digest": "sha256:698f30948dd8a94dda4b194404ff3de51ec661f4d1ca9faf13c4e6c145393dc7"
                 }
               ]
             },
@@ -89,28 +89,28 @@
             },
             "mcp": {
               "definitions_sha256": "0fa624aaef71d907d46ff6f003097828e2eaecc043c1555b4f724d06fee860f0",
-              "capture_context_sha256": "6cc26fda60472dc7ba10e09056529344bc4015079e4bed014b4a2df6e5f35e09",
+              "capture_context_sha256": "5fed9abdb00f143b6c5fab2d6a4e4ab363a1e391da848cc2aa936273c01f1592",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T01:07:25.616332Z",
-              "sbom_sha256": "c0d052cbeb79878c797ec4a5f0c173b5eafe116c73ee3efe5b95004cb093b293",
-              "scanner_evidence_sha256": "9e1650adae59901fc811babbc82e80eea9c10b9a6105267fad4ae094c5d30867",
-              "attestation_bundle_sha256": "c8bc5fd107b68b0b7af8d7bb986990498ea9fb6c852939eca6b3c7a426647e08",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "ec7bba6a9f2c20330431c776b1c44dad566f1bb5e316e76955951784ca5c6e9e",
+              "scanner_evidence_sha256": "939ad99f01b31eae256c6c128532b2e79db2d8b2b75fdbd7d99161a12f29fecd",
+              "attestation_bundle_sha256": "9ed3e69240f635046f33d6a6e2b19f2970b68b304277373d0e30ba15f0704e8a",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "eba2d7804bf6868117a1a19707015a43e255c5086bd474c9cb3f64bed9347559"
+              "verification_sha256": "6a457c4ee80c1db433d1f6b76a6fa3b14890dec8e445474debebb39c38ca6b20"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:50a5007464df076eac3bd47fe2d605a3d152620433be4daa3c8e19405d50fb22",
-              "sbom.spdx.json": "sha256:c0d052cbeb79878c797ec4a5f0c173b5eafe116c73ee3efe5b95004cb093b293",
+              "image-manifest.json": "sha256:698f30948dd8a94dda4b194404ff3de51ec661f4d1ca9faf13c4e6c145393dc7",
+              "sbom.spdx.json": "sha256:ec7bba6a9f2c20330431c776b1c44dad566f1bb5e316e76955951784ca5c6e9e",
               "mcp-definitions.json": "sha256:0fa624aaef71d907d46ff6f003097828e2eaecc043c1555b4f724d06fee860f0",
-              "mcp-capture-context.json": "sha256:6cc26fda60472dc7ba10e09056529344bc4015079e4bed014b4a2df6e5f35e09",
-              "trivy.json": "sha256:9e1650adae59901fc811babbc82e80eea9c10b9a6105267fad4ae094c5d30867",
-              "attestation-bundle.json": "sha256:c8bc5fd107b68b0b7af8d7bb986990498ea9fb6c852939eca6b3c7a426647e08",
+              "mcp-capture-context.json": "sha256:5fed9abdb00f143b6c5fab2d6a4e4ab363a1e391da848cc2aa936273c01f1592",
+              "trivy.json": "sha256:939ad99f01b31eae256c6c128532b2e79db2d8b2b75fdbd7d99161a12f29fecd",
+              "attestation-bundle.json": "sha256:9ed3e69240f635046f33d6a6e2b19f2970b68b304277373d0e30ba15f0704e8a",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:eba2d7804bf6868117a1a19707015a43e255c5086bd474c9cb3f64bed9347559"
+              "verification.json": "sha256:6a457c4ee80c1db433d1f6b76a6fa3b14890dec8e445474debebb39c38ca6b20"
             },
             "data_requirements": {
               "mode": "none",
@@ -123,18 +123,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/civic-link",
-            "version": "0.3.1",
+            "version": "0.3.2",
             "source": {
-              "tag": "v0.3.1",
-              "revision": "2102c24a8d583048734f0e8b9ec2640e263acd5a"
+              "tag": "v0.3.2",
+              "revision": "3cfe61601eec329e180574fbf8ff879776520248"
             },
             "image": {
               "name": "ghcr.io/berntpopp/civic-link",
-              "digest": "sha256:fcfe81b3535824471df159bfe3b044702b8ae262e0e74796e5dfe9429d7c0fb4",
+              "digest": "sha256:325014ca265be135e7a9909b924f9941f6cce7bc13d141b14aef6b7fb7f0ddc1",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:fcfe81b3535824471df159bfe3b044702b8ae262e0e74796e5dfe9429d7c0fb4"
+                  "digest": "sha256:325014ca265be135e7a9909b924f9941f6cce7bc13d141b14aef6b7fb7f0ddc1"
                 }
               ]
             },
@@ -145,28 +145,28 @@
             },
             "mcp": {
               "definitions_sha256": "28b48ddd4ad0d282f579e7755444ab5e6f66b4d96b3da04a492d8d1ea25cad7a",
-              "capture_context_sha256": "41aef374aa52da6c5762146f09c8b4137d29f3aac7b47db1c0d890c4e60d0ade",
+              "capture_context_sha256": "b9505c0b85a5ec85d1074fba499aed76d5db7b6c989022e9db8f499492cc92ce",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "adb5cdf0586bd4f846ba7315fd46fa1ed8f633f56d6dbdc8a7b1b1265c685570",
-              "scanner_evidence_sha256": "46f49101c7f5123b038cd8a906367b148732bb130885abce7c9ea27dc2407e98",
-              "attestation_bundle_sha256": "552fd6e81f451b58ea9687d864144e6b528aaac1136db52ca82cf82a9cb9da98",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "936b6f12d6c9f0447540b799b13ef7012c27ee5523ff028333617e1a14e0fb03",
+              "scanner_evidence_sha256": "2931789b79e31fc060829188e0c47bfda07f66eb0aef2dbb299200971422b032",
+              "attestation_bundle_sha256": "de1280a221be87705c658394a0fa011905c082a1a4e0544f84270445cc18d9ee",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "194b17e3b5687ea2717abf5ed8121256416f1516c9accad486a59e6e00074a60"
+              "verification_sha256": "d34d2b8b1dd1975f654761b0f79447737e22e3d8aa0448e5bb7357c78231418d"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:fcfe81b3535824471df159bfe3b044702b8ae262e0e74796e5dfe9429d7c0fb4",
-              "sbom.spdx.json": "sha256:adb5cdf0586bd4f846ba7315fd46fa1ed8f633f56d6dbdc8a7b1b1265c685570",
+              "image-manifest.json": "sha256:325014ca265be135e7a9909b924f9941f6cce7bc13d141b14aef6b7fb7f0ddc1",
+              "sbom.spdx.json": "sha256:936b6f12d6c9f0447540b799b13ef7012c27ee5523ff028333617e1a14e0fb03",
               "mcp-definitions.json": "sha256:28b48ddd4ad0d282f579e7755444ab5e6f66b4d96b3da04a492d8d1ea25cad7a",
-              "mcp-capture-context.json": "sha256:41aef374aa52da6c5762146f09c8b4137d29f3aac7b47db1c0d890c4e60d0ade",
-              "trivy.json": "sha256:46f49101c7f5123b038cd8a906367b148732bb130885abce7c9ea27dc2407e98",
-              "attestation-bundle.json": "sha256:552fd6e81f451b58ea9687d864144e6b528aaac1136db52ca82cf82a9cb9da98",
+              "mcp-capture-context.json": "sha256:b9505c0b85a5ec85d1074fba499aed76d5db7b6c989022e9db8f499492cc92ce",
+              "trivy.json": "sha256:2931789b79e31fc060829188e0c47bfda07f66eb0aef2dbb299200971422b032",
+              "attestation-bundle.json": "sha256:de1280a221be87705c658394a0fa011905c082a1a4e0544f84270445cc18d9ee",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:194b17e3b5687ea2717abf5ed8121256416f1516c9accad486a59e6e00074a60"
+              "verification.json": "sha256:d34d2b8b1dd1975f654761b0f79447737e22e3d8aa0448e5bb7357c78231418d"
             },
             "data_requirements": {
               "mode": "none",
@@ -179,18 +179,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/clingen-link",
-            "version": "5.0.1",
+            "version": "5.0.4",
             "source": {
-              "tag": "v5.0.1",
-              "revision": "a5507c8fc2ce9312f49823ea31bc2b38b96f3349"
+              "tag": "v5.0.4",
+              "revision": "0147212d4a3481d1226fb1ea987016339a91e2a7"
             },
             "image": {
               "name": "ghcr.io/berntpopp/clingen-link",
-              "digest": "sha256:fc8aa499e15fa7794b77972ef2ac514be33c877dbd10c509474d1c73f16223b1",
+              "digest": "sha256:4005f3df1c3425f69ba6f457bc344feabfc97be74ac71666232e002f35cf2463",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:fc8aa499e15fa7794b77972ef2ac514be33c877dbd10c509474d1c73f16223b1"
+                  "digest": "sha256:4005f3df1c3425f69ba6f457bc344feabfc97be74ac71666232e002f35cf2463"
                 }
               ]
             },
@@ -201,32 +201,32 @@
             },
             "mcp": {
               "definitions_sha256": "5d920d57e8b64cd56bb2b7d80137abe4bb9286b724e6763038ee1d0beda90237",
-              "capture_context_sha256": "17fd6172564860155bb97c31ac44b66da3aaf337132562e69e369e750d047089",
+              "capture_context_sha256": "808246e27a6cb27c074758702534deaac0d5742c9408f79306ce367af5ef3c04",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T01:07:25.616332Z",
-              "sbom_sha256": "f9b47586b39e9b655d80705a1c76673f49d5a891acb1f197548bdfb5e8c06717",
-              "scanner_evidence_sha256": "d178ad1d0438c51d01e0d5765ae72e48bca8f950f4f55adb820ad5f457ab8ecf",
-              "attestation_bundle_sha256": "d1a17f92fa233fdbadf4e56456d186ddce93acb30f31686e0265c0ca1c998624",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "0bc987bfdbe615d9fdf18c0e7f85b0793ce38faa5541e954d0e93f7e1ef888a2",
+              "scanner_evidence_sha256": "95709418224760625b03931a5d91accf7d7034a519248094ede9fbc15bd57db2",
+              "attestation_bundle_sha256": "9dd79b2fd115184893ba0b161465dccc3c7f25c2af367564aceb485674b2da6b",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "0cb93172fc2c1be44c2ba231a5e5b969ece7d92e0816983e302b20640edb6b36"
+              "verification_sha256": "ec0f5fc32437be5dbcba18bccb081a566bfad9219d38d76f249d69c68065d6cc"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:fc8aa499e15fa7794b77972ef2ac514be33c877dbd10c509474d1c73f16223b1",
-              "sbom.spdx.json": "sha256:f9b47586b39e9b655d80705a1c76673f49d5a891acb1f197548bdfb5e8c06717",
+              "image-manifest.json": "sha256:4005f3df1c3425f69ba6f457bc344feabfc97be74ac71666232e002f35cf2463",
+              "sbom.spdx.json": "sha256:0bc987bfdbe615d9fdf18c0e7f85b0793ce38faa5541e954d0e93f7e1ef888a2",
               "mcp-definitions.json": "sha256:5d920d57e8b64cd56bb2b7d80137abe4bb9286b724e6763038ee1d0beda90237",
-              "mcp-capture-context.json": "sha256:17fd6172564860155bb97c31ac44b66da3aaf337132562e69e369e750d047089",
-              "trivy.json": "sha256:d178ad1d0438c51d01e0d5765ae72e48bca8f950f4f55adb820ad5f457ab8ecf",
-              "attestation-bundle.json": "sha256:d1a17f92fa233fdbadf4e56456d186ddce93acb30f31686e0265c0ca1c998624",
+              "mcp-capture-context.json": "sha256:808246e27a6cb27c074758702534deaac0d5742c9408f79306ce367af5ef3c04",
+              "trivy.json": "sha256:95709418224760625b03931a5d91accf7d7034a519248094ede9fbc15bd57db2",
+              "attestation-bundle.json": "sha256:9dd79b2fd115184893ba0b161465dccc3c7f25c2af367564aceb485674b2da6b",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:0cb93172fc2c1be44c2ba231a5e5b969ece7d92e0816983e302b20640edb6b36"
+              "verification.json": "sha256:ec0f5fc32437be5dbcba18bccb081a566bfad9219d38d76f249d69c68065d6cc"
             },
             "data_requirements": {
-              "release_tag": "data-clingen-9a97518362a6acda",
-              "digest": "sha256:e57591c1dbf549b311b8cf8548856929d471c409c3b9ac301892ded6619b23a6",
+              "release_tag": "data-clingen-fe24943e9da0fea2",
+              "digest": "sha256:04cc7dd8302ff5d5976ba2e9af0a84df5c3655b97470ad121a0afb7af32b858b",
               "schema_compatibility": [
                 "2"
               ],
@@ -240,18 +240,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/clinpgx-link",
-            "version": "0.1.26",
+            "version": "0.1.28",
             "source": {
-              "tag": "v0.1.26",
-              "revision": "b946962373fc8ec0e65df9d56bd63663ffeed17f"
+              "tag": "v0.1.28",
+              "revision": "9c8bbab6b5dafbd1cb982e8ff0964e6986655e9c"
             },
             "image": {
               "name": "ghcr.io/berntpopp/clinpgx-link",
-              "digest": "sha256:7175115090bda034ff76d716a02105b2bc408b3bcc04a21e687b6f20260a8358",
+              "digest": "sha256:e1d5ee0da28a294567592e660220eaa9a5f7b44e2c07f15530e4525a9407c551",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:7175115090bda034ff76d716a02105b2bc408b3bcc04a21e687b6f20260a8358"
+                  "digest": "sha256:e1d5ee0da28a294567592e660220eaa9a5f7b44e2c07f15530e4525a9407c551"
                 }
               ]
             },
@@ -262,28 +262,28 @@
             },
             "mcp": {
               "definitions_sha256": "701c96c4c14eea98600d57d99bc916f47ca55b35d23db6281c0c89468d7cb3af",
-              "capture_context_sha256": "bb325aaef70fb62c8a3de79613b5cb6514f797f60a9f54d631b11b122345ff1d",
+              "capture_context_sha256": "481f90c4a4a3b82d0ec55b562bed71aa6bc58e37d408d075b0837e007be78e3c",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "5ba2f4ce96a0dff8134b5710d7aa3f6a045e321a55f8f815f2cbe5e09723cdf8",
-              "scanner_evidence_sha256": "9fd6f3e6706200a0ab7a1efbf68c1254dc2b395ca123c8be734fb79ce8a584f3",
-              "attestation_bundle_sha256": "a1017df5af42ab3dc5ef39a9a562e0be4915c58a939fb53a75b9b88a12cc3320",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "ddf4599953a1ab0ce73b82ef1f3d93bec6e9747793205735063e835015583ee7",
+              "scanner_evidence_sha256": "ac56cfa69d44212aadadc63b9c15fb53b05a71288ad0077d0c22c99b063d4a2c",
+              "attestation_bundle_sha256": "d150c9df5881cda833eb66ff45063f24ec9247d6d240a305309e6543058a4e75",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "bb086a22660e87066fd7a4d866837851a111ad4abfc84778a764b35c897cda9a"
+              "verification_sha256": "e539b6cb40ab89673fbccbda4222b7b3f69e43c84f277761d322edbbce8da4fd"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:7175115090bda034ff76d716a02105b2bc408b3bcc04a21e687b6f20260a8358",
-              "sbom.spdx.json": "sha256:5ba2f4ce96a0dff8134b5710d7aa3f6a045e321a55f8f815f2cbe5e09723cdf8",
+              "image-manifest.json": "sha256:e1d5ee0da28a294567592e660220eaa9a5f7b44e2c07f15530e4525a9407c551",
+              "sbom.spdx.json": "sha256:ddf4599953a1ab0ce73b82ef1f3d93bec6e9747793205735063e835015583ee7",
               "mcp-definitions.json": "sha256:701c96c4c14eea98600d57d99bc916f47ca55b35d23db6281c0c89468d7cb3af",
-              "mcp-capture-context.json": "sha256:bb325aaef70fb62c8a3de79613b5cb6514f797f60a9f54d631b11b122345ff1d",
-              "trivy.json": "sha256:9fd6f3e6706200a0ab7a1efbf68c1254dc2b395ca123c8be734fb79ce8a584f3",
-              "attestation-bundle.json": "sha256:a1017df5af42ab3dc5ef39a9a562e0be4915c58a939fb53a75b9b88a12cc3320",
+              "mcp-capture-context.json": "sha256:481f90c4a4a3b82d0ec55b562bed71aa6bc58e37d408d075b0837e007be78e3c",
+              "trivy.json": "sha256:ac56cfa69d44212aadadc63b9c15fb53b05a71288ad0077d0c22c99b063d4a2c",
+              "attestation-bundle.json": "sha256:d150c9df5881cda833eb66ff45063f24ec9247d6d240a305309e6543058a4e75",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:bb086a22660e87066fd7a4d866837851a111ad4abfc84778a764b35c897cda9a"
+              "verification.json": "sha256:e539b6cb40ab89673fbccbda4222b7b3f69e43c84f277761d322edbbce8da4fd"
             },
             "data_requirements": {
               "release_tag": "data-clinpgx-core-d91c0c4082f14706",
@@ -301,18 +301,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/clinvar-link",
-            "version": "0.12.1",
+            "version": "0.12.4",
             "source": {
-              "tag": "v0.12.1",
-              "revision": "a6000f28e93168b0cfb8af1a6813c6977e50a63a"
+              "tag": "v0.12.4",
+              "revision": "c29ae18383e5aeda3801d83fb171ea42cfa566cb"
             },
             "image": {
               "name": "ghcr.io/berntpopp/clinvar-link",
-              "digest": "sha256:898a155d6754a43b7badc504804e9387e5f180927c5b6885d102e38597ff775f",
+              "digest": "sha256:11eb4505653695213e765934269e40a347cd4c66c69da8852bf620e0374c3475",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:898a155d6754a43b7badc504804e9387e5f180927c5b6885d102e38597ff775f"
+                  "digest": "sha256:11eb4505653695213e765934269e40a347cd4c66c69da8852bf620e0374c3475"
                 }
               ]
             },
@@ -323,32 +323,32 @@
             },
             "mcp": {
               "definitions_sha256": "cca333c507975bfc89acdfdf2fb0e7944dd49f694d49d7223ee9292445933952",
-              "capture_context_sha256": "2f24a9cc47e7f169c67e5cd29092e84020548fb08557720860986cad844b1b50",
+              "capture_context_sha256": "39dde5998d6de92084448241764cb2a2700d501c15fa8623a1cf46822ea32a94",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "f05e69c791adca1d96bcea10da10ed506ede5b70c96593793e2ad5794f374cab",
-              "scanner_evidence_sha256": "3112bbab80ae943b96121a0a0f29ccda36ab74f7046a6b31c74f952b3f19e6e1",
-              "attestation_bundle_sha256": "567769a8b9df14558bd4aad4da764bac6994d1c2dece997855b7fdbd610d2603",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "dd4c0e63be0415e2a3ea127ed8acf7adcd9622bda9508be3c8d689ecb6dc7a53",
+              "scanner_evidence_sha256": "d7c3b5efbd65e3d5a219faf189685de825a2bfd4732c9aa85ff965213152ea1e",
+              "attestation_bundle_sha256": "143897b36fc00ece2d4534c0f08a37d48bf073d3a396c53fec6c24bef46f86be",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "3b2cba85d1146b0246eaf5354ad6270abdf8533f7d9771b6924352e5e901dcb9"
+              "verification_sha256": "b8eacc1c9422eb1bf262eff5339866332c43fc14beb5cb38feecad5e49da753c"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:898a155d6754a43b7badc504804e9387e5f180927c5b6885d102e38597ff775f",
-              "sbom.spdx.json": "sha256:f05e69c791adca1d96bcea10da10ed506ede5b70c96593793e2ad5794f374cab",
+              "image-manifest.json": "sha256:11eb4505653695213e765934269e40a347cd4c66c69da8852bf620e0374c3475",
+              "sbom.spdx.json": "sha256:dd4c0e63be0415e2a3ea127ed8acf7adcd9622bda9508be3c8d689ecb6dc7a53",
               "mcp-definitions.json": "sha256:cca333c507975bfc89acdfdf2fb0e7944dd49f694d49d7223ee9292445933952",
-              "mcp-capture-context.json": "sha256:2f24a9cc47e7f169c67e5cd29092e84020548fb08557720860986cad844b1b50",
-              "trivy.json": "sha256:3112bbab80ae943b96121a0a0f29ccda36ab74f7046a6b31c74f952b3f19e6e1",
-              "attestation-bundle.json": "sha256:567769a8b9df14558bd4aad4da764bac6994d1c2dece997855b7fdbd610d2603",
+              "mcp-capture-context.json": "sha256:39dde5998d6de92084448241764cb2a2700d501c15fa8623a1cf46822ea32a94",
+              "trivy.json": "sha256:d7c3b5efbd65e3d5a219faf189685de825a2bfd4732c9aa85ff965213152ea1e",
+              "attestation-bundle.json": "sha256:143897b36fc00ece2d4534c0f08a37d48bf073d3a396c53fec6c24bef46f86be",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:3b2cba85d1146b0246eaf5354ad6270abdf8533f7d9771b6924352e5e901dcb9"
+              "verification.json": "sha256:b8eacc1c9422eb1bf262eff5339866332c43fc14beb5cb38feecad5e49da753c"
             },
             "data_requirements": {
-              "release_tag": "bundle-2026-11-16-r2",
-              "digest": "sha256:687ea634e119e2fc7123f36eef9af9bd1f23d27caefe369b4de103c85c816fb5",
+              "release_tag": "bundle-2026-11-30",
+              "digest": "sha256:0f9d7d740ceb80587036d3c2969e3c711df8bd5eef3b991bb90b1b8f0df1c5b5",
               "schema_compatibility": [
                 "1"
               ],
@@ -362,18 +362,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/gencc-link",
-            "version": "0.13.1",
+            "version": "0.13.3",
             "source": {
-              "tag": "v0.13.1",
-              "revision": "87592129e980b3e7ecb7be14e69ec611d18d7823"
+              "tag": "v0.13.3",
+              "revision": "6ab09d916f89d5abaefd75eb58b4c18f35b44e0e"
             },
             "image": {
               "name": "ghcr.io/berntpopp/gencc-link",
-              "digest": "sha256:51a12f0422ab4bcdf72cf5417333fba7b33db34894b2176ef86d699cba2e7d66",
+              "digest": "sha256:3bc518fe6081f42e3d8d8f46270c707702c443d5de798bc66d6c33c24d7a7d91",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:51a12f0422ab4bcdf72cf5417333fba7b33db34894b2176ef86d699cba2e7d66"
+                  "digest": "sha256:3bc518fe6081f42e3d8d8f46270c707702c443d5de798bc66d6c33c24d7a7d91"
                 }
               ]
             },
@@ -384,32 +384,32 @@
             },
             "mcp": {
               "definitions_sha256": "14521b495eb3f94fd6ae63e44b79026171db488485efa58f44c45a86bb453251",
-              "capture_context_sha256": "d133ffbbdfa7a9b411d072f15d1da47a4455e4da739cbe1b226df8b90432d322",
+              "capture_context_sha256": "bd7238101d64ad3ff55e673e7339d03242fdc96921a0fa57d26369bfa62b56c5",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "e866c85bbfa1771c600d4b255ce969ffc37703ff199196954b5187273aec7fe1",
-              "scanner_evidence_sha256": "0551c2c94ab0b3eaad312b1b7999c5c3324526b526347844bda1f1ee0aaa843e",
-              "attestation_bundle_sha256": "d768b161e3d8e88f9dd93b4cf5cf62394b88c386bc67ca6461f436eaa3a130d7",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "6ae76fabc5c827178b368fb364ee40d2d6a9639510bd4901a2263f97da54e1e1",
+              "scanner_evidence_sha256": "3ae8247cc1fd58887d3c5335e31d41f71f32990ddd0d87872482fcebf1204575",
+              "attestation_bundle_sha256": "0e88b8340088f5a2b6a182bcb8e10a963e909e2673af8c257d36b77bc7de9640",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "baba3fc5b056f175927b9878d18d0488696fbc18700553310bca4c1966fdc055"
+              "verification_sha256": "120267c6014408253145e6e8d6111af427381e3e31a318889db48b77f35dd198"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:51a12f0422ab4bcdf72cf5417333fba7b33db34894b2176ef86d699cba2e7d66",
-              "sbom.spdx.json": "sha256:e866c85bbfa1771c600d4b255ce969ffc37703ff199196954b5187273aec7fe1",
+              "image-manifest.json": "sha256:3bc518fe6081f42e3d8d8f46270c707702c443d5de798bc66d6c33c24d7a7d91",
+              "sbom.spdx.json": "sha256:6ae76fabc5c827178b368fb364ee40d2d6a9639510bd4901a2263f97da54e1e1",
               "mcp-definitions.json": "sha256:14521b495eb3f94fd6ae63e44b79026171db488485efa58f44c45a86bb453251",
-              "mcp-capture-context.json": "sha256:d133ffbbdfa7a9b411d072f15d1da47a4455e4da739cbe1b226df8b90432d322",
-              "trivy.json": "sha256:0551c2c94ab0b3eaad312b1b7999c5c3324526b526347844bda1f1ee0aaa843e",
-              "attestation-bundle.json": "sha256:d768b161e3d8e88f9dd93b4cf5cf62394b88c386bc67ca6461f436eaa3a130d7",
+              "mcp-capture-context.json": "sha256:bd7238101d64ad3ff55e673e7339d03242fdc96921a0fa57d26369bfa62b56c5",
+              "trivy.json": "sha256:3ae8247cc1fd58887d3c5335e31d41f71f32990ddd0d87872482fcebf1204575",
+              "attestation-bundle.json": "sha256:0e88b8340088f5a2b6a182bcb8e10a963e909e2673af8c257d36b77bc7de9640",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:baba3fc5b056f175927b9878d18d0488696fbc18700553310bca4c1966fdc055"
+              "verification.json": "sha256:120267c6014408253145e6e8d6111af427381e3e31a318889db48b77f35dd198"
             },
             "data_requirements": {
-              "release_tag": "data-gencc-d6a5392d2700f14d",
-              "digest": "sha256:d0c5276469fc51cdcc4cdf18edf554d989c8e27b1cef624a85f22522b1a282eb",
+              "release_tag": "data-gencc-1ee4befa8039c295",
+              "digest": "sha256:7f455a9f3374a3c908c4a33001e1c149a4e6798140169aaea91c722ffefc939e",
               "schema_compatibility": [
                 "1"
               ],
@@ -423,18 +423,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/genereviews-link",
-            "version": "5.5.1",
+            "version": "5.5.3",
             "source": {
-              "tag": "v5.5.1",
-              "revision": "cea7582a493da808cc35d8058635d6ab2f47b618"
+              "tag": "v5.5.3",
+              "revision": "c2b01340e5fa160f1d7d08514c411416ef661de5"
             },
             "image": {
               "name": "ghcr.io/berntpopp/genereviews-link",
-              "digest": "sha256:2be05e731b392cc1b96583fefde831f8068dc0bf442910797720698b155d9eaa",
+              "digest": "sha256:d0dffd732ae062cf0f736b9d517d326802edf7eb636a5f39b1f5462f9d23a95c",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:2be05e731b392cc1b96583fefde831f8068dc0bf442910797720698b155d9eaa"
+                  "digest": "sha256:d0dffd732ae062cf0f736b9d517d326802edf7eb636a5f39b1f5462f9d23a95c"
                 }
               ]
             },
@@ -445,28 +445,28 @@
             },
             "mcp": {
               "definitions_sha256": "bd7a02857dcb54ef48737ad8847099a5d4863e807e1bdd8d0367e3b30c558960",
-              "capture_context_sha256": "202f75c82e5f2922c9e8097ecf181fee432288ed6f58315ded7969eaf670705d",
+              "capture_context_sha256": "be753109842d73e311935a6c54893bd1b140ff1f358f56bd6fa11615d2ea185d",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "aa774f9bffbd68599440b356fd13454c74c793caf5cb27a53239a91b158ddf1f",
-              "scanner_evidence_sha256": "3c5c55406d9ba7e85c2bda550d2f8bb3767d1137860cb65de3ac7cbf1dd3e48b",
-              "attestation_bundle_sha256": "f87b0dd0f0ccd3e23ae2df604c66a153d5037575f02ac3539786886618a94f16",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "829c5a63f2d4e3bb72d2b1ec8b47e2fd69064e520499d22013b6f7120b372a79",
+              "scanner_evidence_sha256": "7d0dc31b6ac2af1c351d5f3997179bf03782208eb61f3964893119d8cdd2be18",
+              "attestation_bundle_sha256": "fd8b16c284335162ea0990f846d206586a0c8edccfb36a7d46f6338198b5b9b1",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "f5cc242157ee57f35a8c297dd9c3e4a24c41bbe27fd61c1b6aab30191b67c7da"
+              "verification_sha256": "6770c2691af46b2a865bc762d9ef68f1fc40e2b60caa77ed6641414eb954280b"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:2be05e731b392cc1b96583fefde831f8068dc0bf442910797720698b155d9eaa",
-              "sbom.spdx.json": "sha256:aa774f9bffbd68599440b356fd13454c74c793caf5cb27a53239a91b158ddf1f",
+              "image-manifest.json": "sha256:d0dffd732ae062cf0f736b9d517d326802edf7eb636a5f39b1f5462f9d23a95c",
+              "sbom.spdx.json": "sha256:829c5a63f2d4e3bb72d2b1ec8b47e2fd69064e520499d22013b6f7120b372a79",
               "mcp-definitions.json": "sha256:bd7a02857dcb54ef48737ad8847099a5d4863e807e1bdd8d0367e3b30c558960",
-              "mcp-capture-context.json": "sha256:202f75c82e5f2922c9e8097ecf181fee432288ed6f58315ded7969eaf670705d",
-              "trivy.json": "sha256:3c5c55406d9ba7e85c2bda550d2f8bb3767d1137860cb65de3ac7cbf1dd3e48b",
-              "attestation-bundle.json": "sha256:f87b0dd0f0ccd3e23ae2df604c66a153d5037575f02ac3539786886618a94f16",
+              "mcp-capture-context.json": "sha256:be753109842d73e311935a6c54893bd1b140ff1f358f56bd6fa11615d2ea185d",
+              "trivy.json": "sha256:7d0dc31b6ac2af1c351d5f3997179bf03782208eb61f3964893119d8cdd2be18",
+              "attestation-bundle.json": "sha256:fd8b16c284335162ea0990f846d206586a0c8edccfb36a7d46f6338198b5b9b1",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:f5cc242157ee57f35a8c297dd9c3e4a24c41bbe27fd61c1b6aab30191b67c7da"
+              "verification.json": "sha256:6770c2691af46b2a865bc762d9ef68f1fc40e2b60caa77ed6641414eb954280b"
             },
             "data_requirements": {
               "release_tag": "corpus-data-2026-11-12-r1",
@@ -484,18 +484,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/gnomad-link",
-            "version": "10.0.3",
+            "version": "10.0.5",
             "source": {
-              "tag": "v10.0.3",
-              "revision": "a02e156396d23c29f64d832aa731cbfa3feb2408"
+              "tag": "v10.0.5",
+              "revision": "39ed4719f9e6867413a6b9ba760871fee0f2c690"
             },
             "image": {
               "name": "ghcr.io/berntpopp/gnomad-link",
-              "digest": "sha256:ca189d6e6522469bfd3b73d39359e6faeeaa274500fdeed160f126ef8975385c",
+              "digest": "sha256:b27f129c32b9f099fd476dc965d1ddfe65e4f0b37576f8ca6ed9a71ecfd00b97",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:ca189d6e6522469bfd3b73d39359e6faeeaa274500fdeed160f126ef8975385c"
+                  "digest": "sha256:b27f129c32b9f099fd476dc965d1ddfe65e4f0b37576f8ca6ed9a71ecfd00b97"
                 }
               ]
             },
@@ -506,28 +506,28 @@
             },
             "mcp": {
               "definitions_sha256": "fe27f2c9d0f67ff6d0a305f6db6c0e73c5af56ead289ea657b7b3d48154772f4",
-              "capture_context_sha256": "7448c70457686f937184d85a42d25a8df43f691ed3b04266b39d6376d99065e9",
+              "capture_context_sha256": "19e5b1af8d7ed45508a669f4857b92aeed534f6b2e4983bdb38c83396bee0aa5",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "c08d2b465bcf884bc8dc41cad2e820245cfa585e1eced251c027943b943fce8a",
-              "scanner_evidence_sha256": "189e362fd9e95fd8cb424a98e5d30ee80f1c194d15117b875c5d6be99bf1e7de",
-              "attestation_bundle_sha256": "d91bde7675d6bf8fa3ae3ad16a1227fa208f8f958e75e487e529e6edb86984a0",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "d6f870bae9f414c8ddfa8548f95813f97c4c0336d633a6280ee466909399978f",
+              "scanner_evidence_sha256": "6353513a8d109d789e012ce031fbd0454418583707faef1a57cae2c790a90e30",
+              "attestation_bundle_sha256": "5a59514c7d7f90bf473de6d6e55339c2780ea631a58feaa0c853add0cbb90431",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "c8e600a332ddbde9f3391048e2ccf1faeb74b98c7785e82359d848e285c9f731"
+              "verification_sha256": "27ab10680cb1e420f8d98391277c23de34c6721b5ff5f35c0f32664c01523600"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:ca189d6e6522469bfd3b73d39359e6faeeaa274500fdeed160f126ef8975385c",
-              "sbom.spdx.json": "sha256:c08d2b465bcf884bc8dc41cad2e820245cfa585e1eced251c027943b943fce8a",
+              "image-manifest.json": "sha256:b27f129c32b9f099fd476dc965d1ddfe65e4f0b37576f8ca6ed9a71ecfd00b97",
+              "sbom.spdx.json": "sha256:d6f870bae9f414c8ddfa8548f95813f97c4c0336d633a6280ee466909399978f",
               "mcp-definitions.json": "sha256:fe27f2c9d0f67ff6d0a305f6db6c0e73c5af56ead289ea657b7b3d48154772f4",
-              "mcp-capture-context.json": "sha256:7448c70457686f937184d85a42d25a8df43f691ed3b04266b39d6376d99065e9",
-              "trivy.json": "sha256:189e362fd9e95fd8cb424a98e5d30ee80f1c194d15117b875c5d6be99bf1e7de",
-              "attestation-bundle.json": "sha256:d91bde7675d6bf8fa3ae3ad16a1227fa208f8f958e75e487e529e6edb86984a0",
+              "mcp-capture-context.json": "sha256:19e5b1af8d7ed45508a669f4857b92aeed534f6b2e4983bdb38c83396bee0aa5",
+              "trivy.json": "sha256:6353513a8d109d789e012ce031fbd0454418583707faef1a57cae2c790a90e30",
+              "attestation-bundle.json": "sha256:5a59514c7d7f90bf473de6d6e55339c2780ea631a58feaa0c853add0cbb90431",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:c8e600a332ddbde9f3391048e2ccf1faeb74b98c7785e82359d848e285c9f731"
+              "verification.json": "sha256:27ab10680cb1e420f8d98391277c23de34c6721b5ff5f35c0f32664c01523600"
             },
             "data_requirements": {
               "mode": "none",
@@ -540,18 +540,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/gtex-link",
-            "version": "4.1.2",
+            "version": "4.1.3",
             "source": {
-              "tag": "v4.1.2",
-              "revision": "0283bdfd129c2b5d314e6f30065d0e413b0976fb"
+              "tag": "v4.1.3",
+              "revision": "1aada9df8f640e585db7ee308947eb2338154d86"
             },
             "image": {
               "name": "ghcr.io/berntpopp/gtex-link",
-              "digest": "sha256:ad32608cac9a30b99dced793d67314b708e8fa5fc47f13d8191ddb8fee20242f",
+              "digest": "sha256:fb7ed518722d5b172ae2d53a786fef8027a56cac38cc493299c1c365f5f29ed3",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:ad32608cac9a30b99dced793d67314b708e8fa5fc47f13d8191ddb8fee20242f"
+                  "digest": "sha256:fb7ed518722d5b172ae2d53a786fef8027a56cac38cc493299c1c365f5f29ed3"
                 }
               ]
             },
@@ -562,28 +562,28 @@
             },
             "mcp": {
               "definitions_sha256": "c19132d6b2deb767855e299a93c9edf2935e9af22ab35bc0d48ebd114adf6365",
-              "capture_context_sha256": "08e442ee77137b99abd65af983e6aad8aa8ca09f5b6650bf75133cb677753326",
+              "capture_context_sha256": "3cc66948264a735ff6bef1720e0cdff5515d2268a7c8eeb56c9a119293b79bc9",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "bc6d037fd8991671ce218bf013b19a3744f7f229d4154652349c28fe4a580ad2",
-              "scanner_evidence_sha256": "8f72a1cc33d7313b37e4676c4c92d2c17599e44f4e6dbae44f8d89713760cb73",
-              "attestation_bundle_sha256": "36837f8ecbe52a0a08c8ae228be5b059c3a519662234fedc0bebf0d31561cd71",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "cd6d07d5b282f6fc8c1ca41913e9b77dc3093c3775c2764fb1a7f07ed52786e0",
+              "scanner_evidence_sha256": "1412f7603394e0f870fbb43cd6c86cd2dadf9de92ec19486ca1de38b1addc4dd",
+              "attestation_bundle_sha256": "9840d17d545fb65fad8c388332f7955e290afe9f700b06672a4753c8049f79d0",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "b59af5ce4caa40a3ff9570cbbfa780118e608a032ba02c7e7d0832344f169fa1"
+              "verification_sha256": "c52796e3afb129318e91a21b9b738813638c8e8283fa1f2f440a9bb226b2bb3a"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:ad32608cac9a30b99dced793d67314b708e8fa5fc47f13d8191ddb8fee20242f",
-              "sbom.spdx.json": "sha256:bc6d037fd8991671ce218bf013b19a3744f7f229d4154652349c28fe4a580ad2",
+              "image-manifest.json": "sha256:fb7ed518722d5b172ae2d53a786fef8027a56cac38cc493299c1c365f5f29ed3",
+              "sbom.spdx.json": "sha256:cd6d07d5b282f6fc8c1ca41913e9b77dc3093c3775c2764fb1a7f07ed52786e0",
               "mcp-definitions.json": "sha256:c19132d6b2deb767855e299a93c9edf2935e9af22ab35bc0d48ebd114adf6365",
-              "mcp-capture-context.json": "sha256:08e442ee77137b99abd65af983e6aad8aa8ca09f5b6650bf75133cb677753326",
-              "trivy.json": "sha256:8f72a1cc33d7313b37e4676c4c92d2c17599e44f4e6dbae44f8d89713760cb73",
-              "attestation-bundle.json": "sha256:36837f8ecbe52a0a08c8ae228be5b059c3a519662234fedc0bebf0d31561cd71",
+              "mcp-capture-context.json": "sha256:3cc66948264a735ff6bef1720e0cdff5515d2268a7c8eeb56c9a119293b79bc9",
+              "trivy.json": "sha256:1412f7603394e0f870fbb43cd6c86cd2dadf9de92ec19486ca1de38b1addc4dd",
+              "attestation-bundle.json": "sha256:9840d17d545fb65fad8c388332f7955e290afe9f700b06672a4753c8049f79d0",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:b59af5ce4caa40a3ff9570cbbfa780118e608a032ba02c7e7d0832344f169fa1"
+              "verification.json": "sha256:c52796e3afb129318e91a21b9b738813638c8e8283fa1f2f440a9bb226b2bb3a"
             },
             "data_requirements": {
               "mode": "none",
@@ -596,18 +596,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/hgnc-link",
-            "version": "3.1.0",
+            "version": "3.1.2",
             "source": {
-              "tag": "v3.1.0",
-              "revision": "76612a254f8d4f54b0b1a63ef9e4af2012f275b5"
+              "tag": "v3.1.2",
+              "revision": "b44d439d0949ab2aaa4f29e40b72c98be994c4ca"
             },
             "image": {
               "name": "ghcr.io/berntpopp/hgnc-link",
-              "digest": "sha256:06240e4bc13e5f175c1649f9124751a7c5cd2c380ace536a2f7cdf5310baf9a5",
+              "digest": "sha256:efb1c53613dafa769709eb8a7fb3c09cab6395d586d2ca380df8378466efccbe",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:06240e4bc13e5f175c1649f9124751a7c5cd2c380ace536a2f7cdf5310baf9a5"
+                  "digest": "sha256:efb1c53613dafa769709eb8a7fb3c09cab6395d586d2ca380df8378466efccbe"
                 }
               ]
             },
@@ -618,32 +618,32 @@
             },
             "mcp": {
               "definitions_sha256": "17843ba4d1f1c6e00837230f01bd25982af465949c2457990a00b4ee77e81e54",
-              "capture_context_sha256": "d5054a843cf34842b86d808261ed55101c22f5607acc446cc6e51a5b3b3afdf3",
+              "capture_context_sha256": "4ab2860e209397c67e846b989c21bb7a8870e6d39dddd0a75bb7048855207bd7",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "a91ac87694566bb261f7744927f24e19c860da7adb14dc2426845744f7e40169",
-              "scanner_evidence_sha256": "6bf6e4499ac164b16dcb97b9682c0f2ce46bd9095ad87a5d9a0431bc39843be5",
-              "attestation_bundle_sha256": "ab0d26989faecebd29ddddba1f58f11797a0f51b66f8acff37ca29f79033ad02",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "9f0983572b768194bfe38d286857285f70f7fc7919cdd20e771b808b98d43300",
+              "scanner_evidence_sha256": "7e44b27076c61179987b1bdb8ac5a765b5f48ef8ea185f811e3cbe447f4083d3",
+              "attestation_bundle_sha256": "8a1f431309713f20818542117b03f0c9ef9f73957184fcdff414bb11de223e94",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "9fdb5a49dbcd98c534d756e7649858aced76d4a41758952fd86d689e3729e32f"
+              "verification_sha256": "32dca18b5b12db461ccdc5ba5841f4923dded3386b93b5b8bfc048a2fce437cd"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:06240e4bc13e5f175c1649f9124751a7c5cd2c380ace536a2f7cdf5310baf9a5",
-              "sbom.spdx.json": "sha256:a91ac87694566bb261f7744927f24e19c860da7adb14dc2426845744f7e40169",
+              "image-manifest.json": "sha256:efb1c53613dafa769709eb8a7fb3c09cab6395d586d2ca380df8378466efccbe",
+              "sbom.spdx.json": "sha256:9f0983572b768194bfe38d286857285f70f7fc7919cdd20e771b808b98d43300",
               "mcp-definitions.json": "sha256:17843ba4d1f1c6e00837230f01bd25982af465949c2457990a00b4ee77e81e54",
-              "mcp-capture-context.json": "sha256:d5054a843cf34842b86d808261ed55101c22f5607acc446cc6e51a5b3b3afdf3",
-              "trivy.json": "sha256:6bf6e4499ac164b16dcb97b9682c0f2ce46bd9095ad87a5d9a0431bc39843be5",
-              "attestation-bundle.json": "sha256:ab0d26989faecebd29ddddba1f58f11797a0f51b66f8acff37ca29f79033ad02",
+              "mcp-capture-context.json": "sha256:4ab2860e209397c67e846b989c21bb7a8870e6d39dddd0a75bb7048855207bd7",
+              "trivy.json": "sha256:7e44b27076c61179987b1bdb8ac5a765b5f48ef8ea185f811e3cbe447f4083d3",
+              "attestation-bundle.json": "sha256:8a1f431309713f20818542117b03f0c9ef9f73957184fcdff414bb11de223e94",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:9fdb5a49dbcd98c534d756e7649858aced76d4a41758952fd86d689e3729e32f"
+              "verification.json": "sha256:32dca18b5b12db461ccdc5ba5841f4923dded3386b93b5b8bfc048a2fce437cd"
             },
             "data_requirements": {
-              "release_tag": "data-hgnc-d1c34e1547c96761",
-              "digest": "sha256:7b7d80006fc519fe1e6b30fad4aee550b5fcfb91b5d907a550d2d998203e1fe0",
+              "release_tag": "data-hgnc-30e0365d83c24990",
+              "digest": "sha256:ac6db797ae130d093889b9eb69c5588d24c3a555efc1d19b9df6e00ea39ede00",
               "schema_compatibility": [
                 "1"
               ],
@@ -657,18 +657,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/hpo-link",
-            "version": "0.16.1",
+            "version": "0.16.3",
             "source": {
-              "tag": "v0.16.1",
-              "revision": "526c5e2ab1bfde43ef9c972e09f8cd784fb02cc9"
+              "tag": "v0.16.3",
+              "revision": "aea04aa373c364b5ed821f776e1a293eca2b55fa"
             },
             "image": {
               "name": "ghcr.io/berntpopp/hpo-link",
-              "digest": "sha256:8c5cf5bb3f3d1db33e16937ddf814b6a7c1f77421797c294356eed6c2d8b5e21",
+              "digest": "sha256:9f97368b76050521d4caa8779011c93999038fa6ced6fa14918b44c52b7e3096",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:8c5cf5bb3f3d1db33e16937ddf814b6a7c1f77421797c294356eed6c2d8b5e21"
+                  "digest": "sha256:9f97368b76050521d4caa8779011c93999038fa6ced6fa14918b44c52b7e3096"
                 }
               ]
             },
@@ -679,28 +679,28 @@
             },
             "mcp": {
               "definitions_sha256": "1050f305943ec281ea9119de7a09dc5a1a655e9edadedd6b33864f2d5254a092",
-              "capture_context_sha256": "19ef271f87ce764f0a5cb0277a5fc4551b2b190e970f7af63816b4f9b10a548e",
+              "capture_context_sha256": "77178edd6a590fd9ecf4d9966c0c189792d21d876a255499488010c578555c16",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "d2c74d74ac548d21b1b798b233ce7aa01245a18affbe5f8e68f51e84fc9f1583",
-              "scanner_evidence_sha256": "6e28e911bfd1d65e65b00d2daf96713036601ebedf72d4ee6d4875de3e1eb665",
-              "attestation_bundle_sha256": "dc717c63633813f4f19b986dff834142cf0db1b304f1b6df135085c08f7e26ab",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "54bd66ff01b4bbd96da8369bedb2f6cb1d9b33f20c5475c75cd05d454287248b",
+              "scanner_evidence_sha256": "fc2bcfc7b68fd7da912b35b7c2540f2582ec1574482686e40610029733209d0b",
+              "attestation_bundle_sha256": "a530b9d07c464257578ffccbe40e2b16f16a38181286fbe02e0d14ad9f094f64",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "3dc21fe515a0b87003ccde866d4f64c6a3c7ef6b1f3f7c42a8609c9a72c28714"
+              "verification_sha256": "22d15aee704e9c1d06ef29cf96fcdbc470d3066bf6e538c5a94abc26002d3337"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:8c5cf5bb3f3d1db33e16937ddf814b6a7c1f77421797c294356eed6c2d8b5e21",
-              "sbom.spdx.json": "sha256:d2c74d74ac548d21b1b798b233ce7aa01245a18affbe5f8e68f51e84fc9f1583",
+              "image-manifest.json": "sha256:9f97368b76050521d4caa8779011c93999038fa6ced6fa14918b44c52b7e3096",
+              "sbom.spdx.json": "sha256:54bd66ff01b4bbd96da8369bedb2f6cb1d9b33f20c5475c75cd05d454287248b",
               "mcp-definitions.json": "sha256:1050f305943ec281ea9119de7a09dc5a1a655e9edadedd6b33864f2d5254a092",
-              "mcp-capture-context.json": "sha256:19ef271f87ce764f0a5cb0277a5fc4551b2b190e970f7af63816b4f9b10a548e",
-              "trivy.json": "sha256:6e28e911bfd1d65e65b00d2daf96713036601ebedf72d4ee6d4875de3e1eb665",
-              "attestation-bundle.json": "sha256:dc717c63633813f4f19b986dff834142cf0db1b304f1b6df135085c08f7e26ab",
+              "mcp-capture-context.json": "sha256:77178edd6a590fd9ecf4d9966c0c189792d21d876a255499488010c578555c16",
+              "trivy.json": "sha256:fc2bcfc7b68fd7da912b35b7c2540f2582ec1574482686e40610029733209d0b",
+              "attestation-bundle.json": "sha256:a530b9d07c464257578ffccbe40e2b16f16a38181286fbe02e0d14ad9f094f64",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:3dc21fe515a0b87003ccde866d4f64c6a3c7ef6b1f3f7c42a8609c9a72c28714"
+              "verification.json": "sha256:22d15aee704e9c1d06ef29cf96fcdbc470d3066bf6e538c5a94abc26002d3337"
             },
             "data_requirements": {
               "release_tag": "db-v2026-09-01",
@@ -718,18 +718,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/litvar-link",
-            "version": "6.4.1",
+            "version": "6.4.2",
             "source": {
-              "tag": "v6.4.1",
-              "revision": "b903ac9534a06ee0df3dfb2145f03fd85ed432c5"
+              "tag": "v6.4.2",
+              "revision": "63d6c93e89fc176105df4355979566d345fff7c5"
             },
             "image": {
               "name": "ghcr.io/berntpopp/litvar-link",
-              "digest": "sha256:50c8da295e6b54673fdd80a89d54d0577318f881f45057a0b0d6b4cea4d2b4af",
+              "digest": "sha256:08118c910edc1de083e0a47b6ec51a21c635023000829396ed3444f192b772d2",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:50c8da295e6b54673fdd80a89d54d0577318f881f45057a0b0d6b4cea4d2b4af"
+                  "digest": "sha256:08118c910edc1de083e0a47b6ec51a21c635023000829396ed3444f192b772d2"
                 }
               ]
             },
@@ -740,28 +740,28 @@
             },
             "mcp": {
               "definitions_sha256": "e1dcd0dd649fa061d18251f3608b72db796b64c9407c1f94c552ae810105b145",
-              "capture_context_sha256": "3e0d2d15c0169621928a26b4b22cd25585fecadf895ea60ad1922c0c32d7bb22",
+              "capture_context_sha256": "fbf5d7208219ae3b9cdc0cc72ce57d9aaf931812854dfe4a04657d1880ca4aeb",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "1e847b365b30aa0bc68561081c9b04219f16d2c23f5b5a76a04c552814bf5431",
-              "scanner_evidence_sha256": "236d2e844c223ab32d84d58218f8e1c6e61154750b3fa2fedf5b0571d065b169",
-              "attestation_bundle_sha256": "8b07b8ea6f669ac9362ed84b43b6c46a58cf307d839933476f5a8e93cac1449d",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "685099e2ba781fde4a656be1d211b0ff0dcddeb5438a125b7ca491c6f21d1617",
+              "scanner_evidence_sha256": "d4bb7a0972d25c0a270a78e8abe5b5d8bda9e99ac7e734bab0980f22de06f52a",
+              "attestation_bundle_sha256": "383abc849296b28b9edd3f54d6f35c033f9ebea13db6a84330fbdebd93f7ccf3",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "91332d6985e23314cbf7aaa95c5fbdfb9c324ffe75cbca462d0d4a8e24289589"
+              "verification_sha256": "22d32ad83757719610283a52f96e483a98c2a4b43a9ff974c8d73d112aa4b061"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:50c8da295e6b54673fdd80a89d54d0577318f881f45057a0b0d6b4cea4d2b4af",
-              "sbom.spdx.json": "sha256:1e847b365b30aa0bc68561081c9b04219f16d2c23f5b5a76a04c552814bf5431",
+              "image-manifest.json": "sha256:08118c910edc1de083e0a47b6ec51a21c635023000829396ed3444f192b772d2",
+              "sbom.spdx.json": "sha256:685099e2ba781fde4a656be1d211b0ff0dcddeb5438a125b7ca491c6f21d1617",
               "mcp-definitions.json": "sha256:e1dcd0dd649fa061d18251f3608b72db796b64c9407c1f94c552ae810105b145",
-              "mcp-capture-context.json": "sha256:3e0d2d15c0169621928a26b4b22cd25585fecadf895ea60ad1922c0c32d7bb22",
-              "trivy.json": "sha256:236d2e844c223ab32d84d58218f8e1c6e61154750b3fa2fedf5b0571d065b169",
-              "attestation-bundle.json": "sha256:8b07b8ea6f669ac9362ed84b43b6c46a58cf307d839933476f5a8e93cac1449d",
+              "mcp-capture-context.json": "sha256:fbf5d7208219ae3b9cdc0cc72ce57d9aaf931812854dfe4a04657d1880ca4aeb",
+              "trivy.json": "sha256:d4bb7a0972d25c0a270a78e8abe5b5d8bda9e99ac7e734bab0980f22de06f52a",
+              "attestation-bundle.json": "sha256:383abc849296b28b9edd3f54d6f35c033f9ebea13db6a84330fbdebd93f7ccf3",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:91332d6985e23314cbf7aaa95c5fbdfb9c324ffe75cbca462d0d4a8e24289589"
+              "verification.json": "sha256:22d32ad83757719610283a52f96e483a98c2a4b43a9ff974c8d73d112aa4b061"
             },
             "data_requirements": {
               "mode": "none",
@@ -774,18 +774,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/mavedb-link",
-            "version": "0.10.2",
+            "version": "0.10.4",
             "source": {
-              "tag": "v0.10.2",
-              "revision": "c381ccb4ba5239f8d12aa347b29f72e4d401e738"
+              "tag": "v0.10.4",
+              "revision": "3172d9c49aa8f66fd62d37bb255fcac4a482cdd5"
             },
             "image": {
               "name": "ghcr.io/berntpopp/mavedb-link",
-              "digest": "sha256:fff13ef286e0c825bcc867248a01f501d1838c78c361644f351b9facc18b9be3",
+              "digest": "sha256:c91f3e3a09cc588122f95a9f61b9dea1a2023323bffd27a8ac81f4b92da4ac43",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:fff13ef286e0c825bcc867248a01f501d1838c78c361644f351b9facc18b9be3"
+                  "digest": "sha256:c91f3e3a09cc588122f95a9f61b9dea1a2023323bffd27a8ac81f4b92da4ac43"
                 }
               ]
             },
@@ -796,28 +796,28 @@
             },
             "mcp": {
               "definitions_sha256": "1e3ee5830ac62f474fb330cbc5ad76b6e1dd856c98a47c8635e41fb55fae8115",
-              "capture_context_sha256": "b1ee844c5d656abc5f7e133a544c0e764575853809c1f3d1008dfdbd84c18314",
+              "capture_context_sha256": "ef846d0827823e5bf803eccc28ce4df944b231dc82338b1749f4904ae791f6b7",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T13:14:47.388247Z",
-              "sbom_sha256": "8a7f6e551ffb0ac3e21bf5f6295de1364382cd348bcb1ef10623beb01346f1e7",
-              "scanner_evidence_sha256": "139f5f287d551cce8938cb767fe9f293ef60467a3047bb495e31ba512e2fab34",
-              "attestation_bundle_sha256": "f9a56851c1d31583784e0228e0add021e0acbb408619b05a1b0db0ca45d9ea33",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "8b518a03b5385ae3aca3c714787f79f75886cfc5518dfca486f797efce0c9e71",
+              "scanner_evidence_sha256": "8a84636f331c82caaa8633284181702ba1f6d8fe3b589297f8278eb002a57ca4",
+              "attestation_bundle_sha256": "0075276a454382f1f4f07fdd0b924e6d6542be4986d78e8ee539bee17dcd845d",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "b51868bc12d29bb0611fe0c6cbd013c4eacbb1badc40db41012f261ecde50642"
+              "verification_sha256": "5882520a60380eb62f01ab90c3108c83d0dd1657869f6d12f2645818c3a1fed3"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:fff13ef286e0c825bcc867248a01f501d1838c78c361644f351b9facc18b9be3",
-              "sbom.spdx.json": "sha256:8a7f6e551ffb0ac3e21bf5f6295de1364382cd348bcb1ef10623beb01346f1e7",
+              "image-manifest.json": "sha256:c91f3e3a09cc588122f95a9f61b9dea1a2023323bffd27a8ac81f4b92da4ac43",
+              "sbom.spdx.json": "sha256:8b518a03b5385ae3aca3c714787f79f75886cfc5518dfca486f797efce0c9e71",
               "mcp-definitions.json": "sha256:1e3ee5830ac62f474fb330cbc5ad76b6e1dd856c98a47c8635e41fb55fae8115",
-              "mcp-capture-context.json": "sha256:b1ee844c5d656abc5f7e133a544c0e764575853809c1f3d1008dfdbd84c18314",
-              "trivy.json": "sha256:139f5f287d551cce8938cb767fe9f293ef60467a3047bb495e31ba512e2fab34",
-              "attestation-bundle.json": "sha256:f9a56851c1d31583784e0228e0add021e0acbb408619b05a1b0db0ca45d9ea33",
+              "mcp-capture-context.json": "sha256:ef846d0827823e5bf803eccc28ce4df944b231dc82338b1749f4904ae791f6b7",
+              "trivy.json": "sha256:8a84636f331c82caaa8633284181702ba1f6d8fe3b589297f8278eb002a57ca4",
+              "attestation-bundle.json": "sha256:0075276a454382f1f4f07fdd0b924e6d6542be4986d78e8ee539bee17dcd845d",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:b51868bc12d29bb0611fe0c6cbd013c4eacbb1badc40db41012f261ecde50642"
+              "verification.json": "sha256:5882520a60380eb62f01ab90c3108c83d0dd1657869f6d12f2645818c3a1fed3"
             },
             "data_requirements": {
               "release_tag": "data-2026-06-24-s4-r3",
@@ -835,18 +835,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/metadome-link",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "source": {
-              "tag": "v1.0.1",
-              "revision": "16504b5faec94fac71c04604a228fd31785b9cfb"
+              "tag": "v1.0.2",
+              "revision": "df43e980a042625532313e40087dc3d308bbcb8b"
             },
             "image": {
               "name": "ghcr.io/berntpopp/metadome-link",
-              "digest": "sha256:afcaf55e3be484897602c514b4485977f95871a82d5f0db9ed147b591ba0ee96",
+              "digest": "sha256:c4f7b7ba6ae7fdf8ff4246d614c370a99c57b69f071f02cb3ebf05ac7aabe3e3",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:afcaf55e3be484897602c514b4485977f95871a82d5f0db9ed147b591ba0ee96"
+                  "digest": "sha256:c4f7b7ba6ae7fdf8ff4246d614c370a99c57b69f071f02cb3ebf05ac7aabe3e3"
                 }
               ]
             },
@@ -857,28 +857,28 @@
             },
             "mcp": {
               "definitions_sha256": "fc8fa8c999fb0f69f7bc5ccb37bcdd79f5b4b72cfd6116c5712deb25ee5b54ce",
-              "capture_context_sha256": "5e92b2c46314f1cf869439e1a85926c43095459dd5b69948a58f2f0edf08d898",
+              "capture_context_sha256": "724ea0b68cf4ff29343e7e7cc00005a220c49352968c46cb3e67d2d231a0511d",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T13:14:47.388247Z",
-              "sbom_sha256": "0cbd9356a6be8e0ad0f85affd1824495f20648a93f92364fb430236c2ea9d626",
-              "scanner_evidence_sha256": "e5d668a1eebdff37ad91244696ca3835a19226b47c07fb3dbd44545a3fe555b4",
-              "attestation_bundle_sha256": "b70d0d07d940e8fb5ed0cdb623cc13828813ccbab1dcb1e8cb6bb4ee0186a93d",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "301dc487c1f7490345bc6caec6d1a05d9bf6e22012424575ba5ffc0a145f8e9f",
+              "scanner_evidence_sha256": "0550ae7a7dc74a3d1e94c1a7434c43ee2ffec75bf106dcab4fe243d759ceeade",
+              "attestation_bundle_sha256": "870ac1f49edda2303e14a19cdb480119f218759a9cf4578297966f99c8cad6ad",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "5d7a8516fbc37ccb485f69dbb63d454015c7cefbec263892a2e66bfa8cff6e27"
+              "verification_sha256": "d92c59f9723bc4cb6778d70323ea2d2bb08e6b64de6e31b3e310e7e9f0ab91c5"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:afcaf55e3be484897602c514b4485977f95871a82d5f0db9ed147b591ba0ee96",
-              "sbom.spdx.json": "sha256:0cbd9356a6be8e0ad0f85affd1824495f20648a93f92364fb430236c2ea9d626",
+              "image-manifest.json": "sha256:c4f7b7ba6ae7fdf8ff4246d614c370a99c57b69f071f02cb3ebf05ac7aabe3e3",
+              "sbom.spdx.json": "sha256:301dc487c1f7490345bc6caec6d1a05d9bf6e22012424575ba5ffc0a145f8e9f",
               "mcp-definitions.json": "sha256:fc8fa8c999fb0f69f7bc5ccb37bcdd79f5b4b72cfd6116c5712deb25ee5b54ce",
-              "mcp-capture-context.json": "sha256:5e92b2c46314f1cf869439e1a85926c43095459dd5b69948a58f2f0edf08d898",
-              "trivy.json": "sha256:e5d668a1eebdff37ad91244696ca3835a19226b47c07fb3dbd44545a3fe555b4",
-              "attestation-bundle.json": "sha256:b70d0d07d940e8fb5ed0cdb623cc13828813ccbab1dcb1e8cb6bb4ee0186a93d",
+              "mcp-capture-context.json": "sha256:724ea0b68cf4ff29343e7e7cc00005a220c49352968c46cb3e67d2d231a0511d",
+              "trivy.json": "sha256:0550ae7a7dc74a3d1e94c1a7434c43ee2ffec75bf106dcab4fe243d759ceeade",
+              "attestation-bundle.json": "sha256:870ac1f49edda2303e14a19cdb480119f218759a9cf4578297966f99c8cad6ad",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:5d7a8516fbc37ccb485f69dbb63d454015c7cefbec263892a2e66bfa8cff6e27"
+              "verification.json": "sha256:d92c59f9723bc4cb6778d70323ea2d2bb08e6b64de6e31b3e310e7e9f0ab91c5"
             },
             "data_requirements": {
               "mode": "none",
@@ -891,18 +891,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/mgi-link",
-            "version": "0.10.1",
+            "version": "0.10.3",
             "source": {
-              "tag": "v0.10.1",
-              "revision": "016aa1cd16de469cf24bf3f3cf10d361b3864f2d"
+              "tag": "v0.10.3",
+              "revision": "78bddabaec18336395e507100d6d16257b3d6d57"
             },
             "image": {
               "name": "ghcr.io/berntpopp/mgi-link",
-              "digest": "sha256:958991771c3a2045e00e7d856dbdcb497927ef02804c8a29a500bf4169680909",
+              "digest": "sha256:6e89d2d442a6cad034b4e6a1c024bd22959a1341375c69514dfde0fd25b82bf3",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:958991771c3a2045e00e7d856dbdcb497927ef02804c8a29a500bf4169680909"
+                  "digest": "sha256:6e89d2d442a6cad034b4e6a1c024bd22959a1341375c69514dfde0fd25b82bf3"
                 }
               ]
             },
@@ -913,32 +913,32 @@
             },
             "mcp": {
               "definitions_sha256": "fa7190cb3fb4ad90e7b055f1b6ab7b4744fb61b4c541d87cae962882bffac6e0",
-              "capture_context_sha256": "316943a37b6cc6b9fa4e93c79a768dcf7517678d79967ec4cb9f6c50c854cc99",
+              "capture_context_sha256": "0ee521c72f6150836d0c0dbe53575d1635969b2976bd97243e16114e51433411",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "92c8be8d3a4e5a2ba466491ba2a849ac7cb1f9965619c1bfc6633f8b12ac4bdc",
-              "scanner_evidence_sha256": "a2b4687dce22d2f1cdda5d594792ebcfed1424a41b36ada25f2de07ad4630c34",
-              "attestation_bundle_sha256": "338eaf00549273216ea050d4a21637a51be66bb384b8e4b13cd19387c02382bb",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "1e0c6b6510369b24d1ac18c410fa3f9de167b10c4a65c97d9891f16a4c8d30f3",
+              "scanner_evidence_sha256": "92ad49866437dc4fc14d6caf5ae0dd405e4646502559955a74391161edda3d6a",
+              "attestation_bundle_sha256": "5714abd673fad111d54e0d11ca7308a369c057e4847aa2673e8152d8c36b9c6f",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "07851059d939fd26828e5233e1318e0912dadcae85a82520a7a5f5dbd941040a"
+              "verification_sha256": "196d5aeaa93a2fb513fe8a01fca6826e140142aa4bebf8b671d4c866cf2a3b8d"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:958991771c3a2045e00e7d856dbdcb497927ef02804c8a29a500bf4169680909",
-              "sbom.spdx.json": "sha256:92c8be8d3a4e5a2ba466491ba2a849ac7cb1f9965619c1bfc6633f8b12ac4bdc",
+              "image-manifest.json": "sha256:6e89d2d442a6cad034b4e6a1c024bd22959a1341375c69514dfde0fd25b82bf3",
+              "sbom.spdx.json": "sha256:1e0c6b6510369b24d1ac18c410fa3f9de167b10c4a65c97d9891f16a4c8d30f3",
               "mcp-definitions.json": "sha256:fa7190cb3fb4ad90e7b055f1b6ab7b4744fb61b4c541d87cae962882bffac6e0",
-              "mcp-capture-context.json": "sha256:316943a37b6cc6b9fa4e93c79a768dcf7517678d79967ec4cb9f6c50c854cc99",
-              "trivy.json": "sha256:a2b4687dce22d2f1cdda5d594792ebcfed1424a41b36ada25f2de07ad4630c34",
-              "attestation-bundle.json": "sha256:338eaf00549273216ea050d4a21637a51be66bb384b8e4b13cd19387c02382bb",
+              "mcp-capture-context.json": "sha256:0ee521c72f6150836d0c0dbe53575d1635969b2976bd97243e16114e51433411",
+              "trivy.json": "sha256:92ad49866437dc4fc14d6caf5ae0dd405e4646502559955a74391161edda3d6a",
+              "attestation-bundle.json": "sha256:5714abd673fad111d54e0d11ca7308a369c057e4847aa2673e8152d8c36b9c6f",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:07851059d939fd26828e5233e1318e0912dadcae85a82520a7a5f5dbd941040a"
+              "verification.json": "sha256:196d5aeaa93a2fb513fe8a01fca6826e140142aa4bebf8b671d4c866cf2a3b8d"
             },
             "data_requirements": {
-              "release_tag": "data-mgi-5f11fe44b4ba9e20",
-              "digest": "sha256:d1e614537043ed14fd2dd784e1e41b061396c97261a9fbf45a902f950aa85e40",
+              "release_tag": "data-mgi-6643a6289b499acf",
+              "digest": "sha256:64de29ebcfaf4c3b3bbeb9b3618ae5093f93a93ef76276a518c7e2d0d3b65203",
               "schema_compatibility": [
                 "1"
               ],
@@ -952,18 +952,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/mitomap-link",
-            "version": "0.4.1",
+            "version": "0.4.3",
             "source": {
-              "tag": "v0.4.1",
-              "revision": "0d251a6cef9c11f9dc57d66380903cc3ba55460a"
+              "tag": "v0.4.3",
+              "revision": "99fad4ae702862ab17aef6ac439b1b3bc1f3c24a"
             },
             "image": {
               "name": "ghcr.io/berntpopp/mitomap-link",
-              "digest": "sha256:f7ff75cb596952dd80a7e0b73e3afc372a616ba14c4c44cf5e8f7890bbac5dbc",
+              "digest": "sha256:84af6ce646a41a184797f506a8ebe17e4f74587bd9b9b72cb05b7f5b5c406b89",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:f7ff75cb596952dd80a7e0b73e3afc372a616ba14c4c44cf5e8f7890bbac5dbc"
+                  "digest": "sha256:84af6ce646a41a184797f506a8ebe17e4f74587bd9b9b72cb05b7f5b5c406b89"
                 }
               ]
             },
@@ -974,32 +974,32 @@
             },
             "mcp": {
               "definitions_sha256": "7e34cc3274e5079612e56a9e12852eab55dac23db9b25dcbb1bd0ca5bc3f987f",
-              "capture_context_sha256": "15d04fd06cd9beb11cb472f0daf7e64ad8d13cd0fb8502a056c74fd4cf608b50",
+              "capture_context_sha256": "dfca07cba27f0bb1c638630bf926d02daa3577202b31d358041a35fe80f8a05f",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "437530ea568af0b061aab53f2ab88d17aab8307af54463101c8446d4146d7e5b",
-              "scanner_evidence_sha256": "d861b88c55d6dd5575c74d054dade72f8ff508b1c7036e05cd4b7a4885d2e0d6",
-              "attestation_bundle_sha256": "ca023695587f91ade7af17d21f22a9e4315ac8a23239ec3080f29b848d486277",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "afe4f597ee98881744f751ac59ca02103ed8de31f3862e1849dde22043d22630",
+              "scanner_evidence_sha256": "88d981302e286b515a51b760563d53c806732dc40ef17740a3c6106b0103ce11",
+              "attestation_bundle_sha256": "072221ad6a855cc1d15949354da0279672e11f99120dacbf325589508266c495",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "65cac9d865b086a34b0b4a60cf0c5ac69dfe9036248ea05e446c272b7fb887b5"
+              "verification_sha256": "5ae6652fbd3ac43f02eadd5ff17e94ddf1cae09e10d85b4af8b601db3bbda2d8"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:f7ff75cb596952dd80a7e0b73e3afc372a616ba14c4c44cf5e8f7890bbac5dbc",
-              "sbom.spdx.json": "sha256:437530ea568af0b061aab53f2ab88d17aab8307af54463101c8446d4146d7e5b",
+              "image-manifest.json": "sha256:84af6ce646a41a184797f506a8ebe17e4f74587bd9b9b72cb05b7f5b5c406b89",
+              "sbom.spdx.json": "sha256:afe4f597ee98881744f751ac59ca02103ed8de31f3862e1849dde22043d22630",
               "mcp-definitions.json": "sha256:7e34cc3274e5079612e56a9e12852eab55dac23db9b25dcbb1bd0ca5bc3f987f",
-              "mcp-capture-context.json": "sha256:15d04fd06cd9beb11cb472f0daf7e64ad8d13cd0fb8502a056c74fd4cf608b50",
-              "trivy.json": "sha256:d861b88c55d6dd5575c74d054dade72f8ff508b1c7036e05cd4b7a4885d2e0d6",
-              "attestation-bundle.json": "sha256:ca023695587f91ade7af17d21f22a9e4315ac8a23239ec3080f29b848d486277",
+              "mcp-capture-context.json": "sha256:dfca07cba27f0bb1c638630bf926d02daa3577202b31d358041a35fe80f8a05f",
+              "trivy.json": "sha256:88d981302e286b515a51b760563d53c806732dc40ef17740a3c6106b0103ce11",
+              "attestation-bundle.json": "sha256:072221ad6a855cc1d15949354da0279672e11f99120dacbf325589508266c495",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:65cac9d865b086a34b0b4a60cf0c5ac69dfe9036248ea05e446c272b7fb887b5"
+              "verification.json": "sha256:5ae6652fbd3ac43f02eadd5ff17e94ddf1cae09e10d85b4af8b601db3bbda2d8"
             },
             "data_requirements": {
-              "release_tag": "data-mitomap-a6646827e6157779",
-              "digest": "sha256:c76206df08fc62fe9c0fea7e60e4f527e5285eadb95ebb9edd36248668d85084",
+              "release_tag": "data-mitomap-60fdba6c9b8fa9e9",
+              "digest": "sha256:925372ae280a2c6f8020719ad15741096aa467f39407198c52376f613337dc07",
               "schema_compatibility": [
                 "1"
               ],
@@ -1013,18 +1013,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/moalmanac-link",
-            "version": "0.4.0",
+            "version": "0.4.1",
             "source": {
-              "tag": "v0.4.0",
-              "revision": "83eba54f5779a347ba7013504c58b19d42f65a95"
+              "tag": "v0.4.1",
+              "revision": "2bd45f98b959431ebe014ddfa4eb0497f4ce8e3b"
             },
             "image": {
               "name": "ghcr.io/berntpopp/moalmanac-link",
-              "digest": "sha256:b7b4ce42494b9f9c613872f53512d68d659e73b220067454c8f779ad3f6bce3f",
+              "digest": "sha256:8d64de3eb087540617c2881d0e83d95b471688f3dbe9dcfbdd24e13b9b33daed",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:b7b4ce42494b9f9c613872f53512d68d659e73b220067454c8f779ad3f6bce3f"
+                  "digest": "sha256:8d64de3eb087540617c2881d0e83d95b471688f3dbe9dcfbdd24e13b9b33daed"
                 }
               ]
             },
@@ -1035,28 +1035,28 @@
             },
             "mcp": {
               "definitions_sha256": "ca6799cc8883eca4c64d951f6be280bc938f02d9e612c105912bfd43c8fd5df9",
-              "capture_context_sha256": "1f424165beb02a77359be15e1f29425736c54b027084566d144fbe407dd5f957",
+              "capture_context_sha256": "f33ac6149aa0d40622a65bac2b9c66930bcf1ccd3bb9df3863872a7af3097219",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "611735238a9ece67995b270e6fdf6da937752b528819f49249bd82dfab7131ad",
-              "scanner_evidence_sha256": "5a8f20d01d815be37fc137df3e00d285f4d94cf475d89f8013f7d0f17029e4b4",
-              "attestation_bundle_sha256": "4b88e65b5aae635bd2b386b9bdfcf8ae30bb5f237087844bfbf571dcea6214a1",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "26fb635a1e4f6003df4d5dfbf1e253a1968fb87cf67ae0ea2110e656f678bfee",
+              "scanner_evidence_sha256": "f6896261e0dfd9af9effcbdca700fdc174ffe96a07b1168bd9cba24bfd3ddabf",
+              "attestation_bundle_sha256": "ee41c12273267f02bddd81e895a21a7228a25477c873c420e3f17a2ec8e12e09",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "14ac97ae3e902b7aac2ca51baeabea4a39e56d7c67eb2a0dd51848f85f4914e9"
+              "verification_sha256": "ba10bf2e38a50f986b8bd9ff0b6405e4c9c344c92bcb4a578f56babb49aba0cf"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:b7b4ce42494b9f9c613872f53512d68d659e73b220067454c8f779ad3f6bce3f",
-              "sbom.spdx.json": "sha256:611735238a9ece67995b270e6fdf6da937752b528819f49249bd82dfab7131ad",
+              "image-manifest.json": "sha256:8d64de3eb087540617c2881d0e83d95b471688f3dbe9dcfbdd24e13b9b33daed",
+              "sbom.spdx.json": "sha256:26fb635a1e4f6003df4d5dfbf1e253a1968fb87cf67ae0ea2110e656f678bfee",
               "mcp-definitions.json": "sha256:ca6799cc8883eca4c64d951f6be280bc938f02d9e612c105912bfd43c8fd5df9",
-              "mcp-capture-context.json": "sha256:1f424165beb02a77359be15e1f29425736c54b027084566d144fbe407dd5f957",
-              "trivy.json": "sha256:5a8f20d01d815be37fc137df3e00d285f4d94cf475d89f8013f7d0f17029e4b4",
-              "attestation-bundle.json": "sha256:4b88e65b5aae635bd2b386b9bdfcf8ae30bb5f237087844bfbf571dcea6214a1",
+              "mcp-capture-context.json": "sha256:f33ac6149aa0d40622a65bac2b9c66930bcf1ccd3bb9df3863872a7af3097219",
+              "trivy.json": "sha256:f6896261e0dfd9af9effcbdca700fdc174ffe96a07b1168bd9cba24bfd3ddabf",
+              "attestation-bundle.json": "sha256:ee41c12273267f02bddd81e895a21a7228a25477c873c420e3f17a2ec8e12e09",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:14ac97ae3e902b7aac2ca51baeabea4a39e56d7c67eb2a0dd51848f85f4914e9"
+              "verification.json": "sha256:ba10bf2e38a50f986b8bd9ff0b6405e4c9c344c92bcb4a578f56babb49aba0cf"
             },
             "data_requirements": {
               "mode": "none",
@@ -1069,18 +1069,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/mondo-link",
-            "version": "0.13.1",
+            "version": "0.13.4",
             "source": {
-              "tag": "v0.13.1",
-              "revision": "6cc622888fe505e274d73f02e24978ebfeca3181"
+              "tag": "v0.13.4",
+              "revision": "95e3170188f0a0990debeced191903252dcdc9eb"
             },
             "image": {
               "name": "ghcr.io/berntpopp/mondo-link",
-              "digest": "sha256:54bb561be168107097b267047356de6662f79f5c33d1308be261f564b7448bff",
+              "digest": "sha256:2bd8d970ec8b4e8167c134c4013725e6e142d1ed507c13d325ceb74716d873ac",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:54bb561be168107097b267047356de6662f79f5c33d1308be261f564b7448bff"
+                  "digest": "sha256:2bd8d970ec8b4e8167c134c4013725e6e142d1ed507c13d325ceb74716d873ac"
                 }
               ]
             },
@@ -1091,32 +1091,32 @@
             },
             "mcp": {
               "definitions_sha256": "c80a97d29693626c50cae22040fb58c2208f72500c5d22d12322448ce351cb08",
-              "capture_context_sha256": "b23f39bf05d4d34f9aca40661ab35fea74a9f1b856c8e24f48359bff5af7e3bf",
+              "capture_context_sha256": "8200a22403b2aadf62af96509abaa4b1aece5e979cd9a6f8168b20d5e54de2b0",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "029acc2193184d1720d52a08b8ce320e1e64d6dc633d7286f433b336c850e9b2",
-              "scanner_evidence_sha256": "5048f90e29fff782585b80f77770fcdeb392ca927712538ae3535ac8452aa7c2",
-              "attestation_bundle_sha256": "797f8a7eac3f3e3a0b938d3870b0c30147fad5b68804424e5bccd522d52c2c6b",
+              "database_updated_at": "2026-12-03T07:07:50.683382Z",
+              "sbom_sha256": "76bba133d6657d7760c7ff301fb3ceb9bd22ca22954801610f51509a51f1a246",
+              "scanner_evidence_sha256": "d20846bb8f41ddeead4d51bfdc63e107007075b75f0e80244478e65a011d318c",
+              "attestation_bundle_sha256": "aa87faf091db5bb1c9c8984b1e844fc8877442f38d3d80aac09e6d87aa44cd14",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "ffba5015a1ce39a5003a094403ffcd96d7b7d12e592ab650f6673945e8e43258"
+              "verification_sha256": "213770151387a81d73ddf3ba73c0e4b5b07fa03ccfb51f78ce2ac5a9e5b684c2"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:54bb561be168107097b267047356de6662f79f5c33d1308be261f564b7448bff",
-              "sbom.spdx.json": "sha256:029acc2193184d1720d52a08b8ce320e1e64d6dc633d7286f433b336c850e9b2",
+              "image-manifest.json": "sha256:2bd8d970ec8b4e8167c134c4013725e6e142d1ed507c13d325ceb74716d873ac",
+              "sbom.spdx.json": "sha256:76bba133d6657d7760c7ff301fb3ceb9bd22ca22954801610f51509a51f1a246",
               "mcp-definitions.json": "sha256:c80a97d29693626c50cae22040fb58c2208f72500c5d22d12322448ce351cb08",
-              "mcp-capture-context.json": "sha256:b23f39bf05d4d34f9aca40661ab35fea74a9f1b856c8e24f48359bff5af7e3bf",
-              "trivy.json": "sha256:5048f90e29fff782585b80f77770fcdeb392ca927712538ae3535ac8452aa7c2",
-              "attestation-bundle.json": "sha256:797f8a7eac3f3e3a0b938d3870b0c30147fad5b68804424e5bccd522d52c2c6b",
+              "mcp-capture-context.json": "sha256:8200a22403b2aadf62af96509abaa4b1aece5e979cd9a6f8168b20d5e54de2b0",
+              "trivy.json": "sha256:d20846bb8f41ddeead4d51bfdc63e107007075b75f0e80244478e65a011d318c",
+              "attestation-bundle.json": "sha256:aa87faf091db5bb1c9c8984b1e844fc8877442f38d3d80aac09e6d87aa44cd14",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:ffba5015a1ce39a5003a094403ffcd96d7b7d12e592ab650f6673945e8e43258"
+              "verification.json": "sha256:213770151387a81d73ddf3ba73c0e4b5b07fa03ccfb51f78ce2ac5a9e5b684c2"
             },
             "data_requirements": {
-              "release_tag": "data-mondo-1ed8ac77ae72f843",
-              "digest": "sha256:a991f79737869b6162ecf6e4905becbf9f2afd1a2127bf98836c1a84f7880cce",
+              "release_tag": "data-mondo-c963eaa6a8a182dd",
+              "digest": "sha256:2ede38aa384aa4803ab81082753b90da513544b25fd5f78646f303e7acbd08da",
               "schema_compatibility": [
                 "3",
                 "4"
@@ -1131,18 +1131,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/opentargets-link",
-            "version": "0.3.1",
+            "version": "0.3.2",
             "source": {
-              "tag": "v0.3.1",
-              "revision": "84c77fef5f5e8338b4dff947d92878ee28934645"
+              "tag": "v0.3.2",
+              "revision": "92e31871d73cfa6a8feaace7a3d67b2cdb36c840"
             },
             "image": {
               "name": "ghcr.io/berntpopp/opentargets-link",
-              "digest": "sha256:18d2bb9a2ac83e3917fd5f36743d21f1fe3297ca8b03b6a7f2947f256d84ddfe",
+              "digest": "sha256:10ba43f101a41aea03774952c091c1a10be05a7adda0585acb90c55be632da94",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:18d2bb9a2ac83e3917fd5f36743d21f1fe3297ca8b03b6a7f2947f256d84ddfe"
+                  "digest": "sha256:10ba43f101a41aea03774952c091c1a10be05a7adda0585acb90c55be632da94"
                 }
               ]
             },
@@ -1153,28 +1153,28 @@
             },
             "mcp": {
               "definitions_sha256": "f86b3ee917b1ffbd3d9d4892cf9d0ba29ab3ba9de5c3982343ac7f6c66e83ba0",
-              "capture_context_sha256": "dfd13c82fb366c72413f8c4e7559ef93391dbbcfb5cd40d51abad82652df614f",
+              "capture_context_sha256": "2609c02db89d3e92dae11f920236a8571c3752864d6cc9dc21f16543ab15def9",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "2a133f5f8902810737fafa2aecd4fe7cd7293b6682a2e0d365d669e2847e47c7",
-              "scanner_evidence_sha256": "4c8d9f4dd5ad8ef71d1351e767a96fd810136b3d04e75242ee3a14f8fdbdd507",
-              "attestation_bundle_sha256": "4e78e1f7ba573ca0637bcf2bf6387f4f1d07cc492bc596f2a5cdb7c9663eb1e4",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "7a5d88cd8764042f1b7dea4104ac2ed5d085b2235e4d99497fdb5deb964423d6",
+              "scanner_evidence_sha256": "f05f432c6d5fa26a90883870c08971b6c8eaab93b4191642195c81830ad9b770",
+              "attestation_bundle_sha256": "aec0e11260a9b603454179b4a8eee0c2db49a7d9cf99c0c48f56e3059296785a",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "a0e72556b22a5aa5d778d2c7aebba3a44ddbf192d71afd45cf3278b7221f3daa"
+              "verification_sha256": "129c8ae20398909565c69958700b89ab00d1f3f964bd3fe7eb78a96e236752e6"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:18d2bb9a2ac83e3917fd5f36743d21f1fe3297ca8b03b6a7f2947f256d84ddfe",
-              "sbom.spdx.json": "sha256:2a133f5f8902810737fafa2aecd4fe7cd7293b6682a2e0d365d669e2847e47c7",
+              "image-manifest.json": "sha256:10ba43f101a41aea03774952c091c1a10be05a7adda0585acb90c55be632da94",
+              "sbom.spdx.json": "sha256:7a5d88cd8764042f1b7dea4104ac2ed5d085b2235e4d99497fdb5deb964423d6",
               "mcp-definitions.json": "sha256:f86b3ee917b1ffbd3d9d4892cf9d0ba29ab3ba9de5c3982343ac7f6c66e83ba0",
-              "mcp-capture-context.json": "sha256:dfd13c82fb366c72413f8c4e7559ef93391dbbcfb5cd40d51abad82652df614f",
-              "trivy.json": "sha256:4c8d9f4dd5ad8ef71d1351e767a96fd810136b3d04e75242ee3a14f8fdbdd507",
-              "attestation-bundle.json": "sha256:4e78e1f7ba573ca0637bcf2bf6387f4f1d07cc492bc596f2a5cdb7c9663eb1e4",
+              "mcp-capture-context.json": "sha256:2609c02db89d3e92dae11f920236a8571c3752864d6cc9dc21f16543ab15def9",
+              "trivy.json": "sha256:f05f432c6d5fa26a90883870c08971b6c8eaab93b4191642195c81830ad9b770",
+              "attestation-bundle.json": "sha256:aec0e11260a9b603454179b4a8eee0c2db49a7d9cf99c0c48f56e3059296785a",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:a0e72556b22a5aa5d778d2c7aebba3a44ddbf192d71afd45cf3278b7221f3daa"
+              "verification.json": "sha256:129c8ae20398909565c69958700b89ab00d1f3f964bd3fe7eb78a96e236752e6"
             },
             "data_requirements": {
               "mode": "none",
@@ -1187,18 +1187,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/orphanet-link",
-            "version": "0.10.1",
+            "version": "0.10.3",
             "source": {
-              "tag": "v0.10.1",
-              "revision": "1dfd32d0e2beed84638f74bff57a54e2a9633218"
+              "tag": "v0.10.3",
+              "revision": "f777a0170cee04d8c6fc290805d5f124fbe14c59"
             },
             "image": {
               "name": "ghcr.io/berntpopp/orphanet-link",
-              "digest": "sha256:5bffcecc81017296988a6e0ec37548dd5891bf74923c8ffa0c9a1045a49846c8",
+              "digest": "sha256:93ff35597199a1d854cb2cde7722920d0cc028ed8e190ac76c053a89855404ec",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:5bffcecc81017296988a6e0ec37548dd5891bf74923c8ffa0c9a1045a49846c8"
+                  "digest": "sha256:93ff35597199a1d854cb2cde7722920d0cc028ed8e190ac76c053a89855404ec"
                 }
               ]
             },
@@ -1209,28 +1209,28 @@
             },
             "mcp": {
               "definitions_sha256": "23120ab23fd1f12c4af1be15b162d23c8d4ab77f2ea022a38977aa442f7214db",
-              "capture_context_sha256": "d0339d537a9088a4d190db556e1ca4ffe274d3c6cbd7c591d10ea7deb7a6f95f",
+              "capture_context_sha256": "79ad941b2ff4c3ffbc1019d89afb724429156aaa29c7d7bede8627d39792cb6d",
               "definition_contract": "data-bound"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "8040b565ec9f911d83bd5e9fcac5d648e0ddf53550bffdb724430dd28a34b376",
-              "scanner_evidence_sha256": "a80701e68f0aeb6d8f5ca1bd3203936d0ed9db0dd7ab4291e5107f6711d64607",
-              "attestation_bundle_sha256": "6ab6a3d0c56d55630715668fe98b01db17458957440ee2a12c22ac44caccae20",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "7c8379fd61337fbbb3ade0b5dd74c6e87d1a8719caa6569521aa21dab4d15050",
+              "scanner_evidence_sha256": "8b0e4d816e1cee5086b8561afe7cf3edfabf98de94bfddeff274a4ed887ea4de",
+              "attestation_bundle_sha256": "814afde5aba3268335d8858508913dd97b01dc438aaa2f3838273cc4126d417e",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "d03f8a833f74fa57ffadcdd0e17c0ad556d069655373552c3c1d75b0aca6215c"
+              "verification_sha256": "c50cb07dea87a022eea813dfdda193fea783a78914b6425f6c29b81aed2320b5"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:5bffcecc81017296988a6e0ec37548dd5891bf74923c8ffa0c9a1045a49846c8",
-              "sbom.spdx.json": "sha256:8040b565ec9f911d83bd5e9fcac5d648e0ddf53550bffdb724430dd28a34b376",
+              "image-manifest.json": "sha256:93ff35597199a1d854cb2cde7722920d0cc028ed8e190ac76c053a89855404ec",
+              "sbom.spdx.json": "sha256:7c8379fd61337fbbb3ade0b5dd74c6e87d1a8719caa6569521aa21dab4d15050",
               "mcp-definitions.json": "sha256:23120ab23fd1f12c4af1be15b162d23c8d4ab77f2ea022a38977aa442f7214db",
-              "mcp-capture-context.json": "sha256:d0339d537a9088a4d190db556e1ca4ffe274d3c6cbd7c591d10ea7deb7a6f95f",
-              "trivy.json": "sha256:a80701e68f0aeb6d8f5ca1bd3203936d0ed9db0dd7ab4291e5107f6711d64607",
-              "attestation-bundle.json": "sha256:6ab6a3d0c56d55630715668fe98b01db17458957440ee2a12c22ac44caccae20",
+              "mcp-capture-context.json": "sha256:79ad941b2ff4c3ffbc1019d89afb724429156aaa29c7d7bede8627d39792cb6d",
+              "trivy.json": "sha256:8b0e4d816e1cee5086b8561afe7cf3edfabf98de94bfddeff274a4ed887ea4de",
+              "attestation-bundle.json": "sha256:814afde5aba3268335d8858508913dd97b01dc438aaa2f3838273cc4126d417e",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:d03f8a833f74fa57ffadcdd0e17c0ad556d069655373552c3c1d75b0aca6215c"
+              "verification.json": "sha256:c50cb07dea87a022eea813dfdda193fea783a78914b6425f6c29b81aed2320b5"
             },
             "data_requirements": {
               "release_tag": "data-1.3.42-4.1.8-2025-03-03-r20260623T075350Z-r3",
@@ -1248,18 +1248,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/panelapp-link",
-            "version": "0.11.1",
+            "version": "0.11.2",
             "source": {
-              "tag": "v0.11.1",
-              "revision": "ffc17b65fcbb1e0bfe3cd6fc6180f05aa18c8dd5"
+              "tag": "v0.11.2",
+              "revision": "62a5bd4170a729be2a636d3dc5ed0960654b5e56"
             },
             "image": {
               "name": "ghcr.io/berntpopp/panelapp-link",
-              "digest": "sha256:45230486e244ad78a34556486426a97723672af84ac310e9841ca1632a31d3cf",
+              "digest": "sha256:8ea26e27e51da113e2ba275a8133b81dae735f5d3748170dc01cadd82d714e89",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:45230486e244ad78a34556486426a97723672af84ac310e9841ca1632a31d3cf"
+                  "digest": "sha256:8ea26e27e51da113e2ba275a8133b81dae735f5d3748170dc01cadd82d714e89"
                 }
               ]
             },
@@ -1270,28 +1270,28 @@
             },
             "mcp": {
               "definitions_sha256": "312b9225b25b11a5bfb5070eee79bcad79aed3b16f345e108ac6195968e6609e",
-              "capture_context_sha256": "8497f2aeb5aa209479986586b93d65b199e26ed5caffe3e2b41ad51a3e277e75",
+              "capture_context_sha256": "e1b86e670ad75025688ee39b894721bdc313cc115c1be05a9cbdf160a89501de",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "7ae135675256c29808ccd808240eacca7c82e4e54c73342d8402ed19b52519aa",
-              "scanner_evidence_sha256": "56c1f065778a301a0c266d727189d45e11d5bec0918f0a51b03c814a1fc96ea5",
-              "attestation_bundle_sha256": "e4dfdad37edb92026f0b7bc495cc886c8d62e8d5dadf6a2747e3b5ebbf5e7206",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "4df45d1f4932fe453aabe21f94039c02e0d6efa660b25948efe863a8dbdbeb8a",
+              "scanner_evidence_sha256": "5dd41e54819e952439b145661ef7eb06b54e107efdbc3b9f497cd02877fe8202",
+              "attestation_bundle_sha256": "99d0d4192c0fa008ecc0c3e36fe220bfc50da56e250376227e90163948051e63",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "3ce8ef1f749bf7508d993f28cccc565bcc744bc227f3ffd7a05a92501cab886a"
+              "verification_sha256": "9c424cc9f6f817904a1c25bc8afce5f4c0087247f960ff1134324d5c35c8ff3f"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:45230486e244ad78a34556486426a97723672af84ac310e9841ca1632a31d3cf",
-              "sbom.spdx.json": "sha256:7ae135675256c29808ccd808240eacca7c82e4e54c73342d8402ed19b52519aa",
+              "image-manifest.json": "sha256:8ea26e27e51da113e2ba275a8133b81dae735f5d3748170dc01cadd82d714e89",
+              "sbom.spdx.json": "sha256:4df45d1f4932fe453aabe21f94039c02e0d6efa660b25948efe863a8dbdbeb8a",
               "mcp-definitions.json": "sha256:312b9225b25b11a5bfb5070eee79bcad79aed3b16f345e108ac6195968e6609e",
-              "mcp-capture-context.json": "sha256:8497f2aeb5aa209479986586b93d65b199e26ed5caffe3e2b41ad51a3e277e75",
-              "trivy.json": "sha256:56c1f065778a301a0c266d727189d45e11d5bec0918f0a51b03c814a1fc96ea5",
-              "attestation-bundle.json": "sha256:e4dfdad37edb92026f0b7bc495cc886c8d62e8d5dadf6a2747e3b5ebbf5e7206",
+              "mcp-capture-context.json": "sha256:e1b86e670ad75025688ee39b894721bdc313cc115c1be05a9cbdf160a89501de",
+              "trivy.json": "sha256:5dd41e54819e952439b145661ef7eb06b54e107efdbc3b9f497cd02877fe8202",
+              "attestation-bundle.json": "sha256:99d0d4192c0fa008ecc0c3e36fe220bfc50da56e250376227e90163948051e63",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:3ce8ef1f749bf7508d993f28cccc565bcc744bc227f3ffd7a05a92501cab886a"
+              "verification.json": "sha256:9c424cc9f6f817904a1c25bc8afce5f4c0087247f960ff1134324d5c35c8ff3f"
             },
             "data_requirements": {
               "mode": "none",
@@ -1304,18 +1304,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/pgscatalog-link",
-            "version": "0.5.1",
+            "version": "0.5.2",
             "source": {
-              "tag": "v0.5.1",
-              "revision": "d7855c22e24a3b3dc5e70a0e1177da9c46b9df03"
+              "tag": "v0.5.2",
+              "revision": "88d1642b38d38c637c74c1d670b8e46a3b49fa0f"
             },
             "image": {
               "name": "ghcr.io/berntpopp/pgscatalog-link",
-              "digest": "sha256:aade5dd6c456aaffebdab1662431e2053ea8fcafae3e738cc6284b8e26604daf",
+              "digest": "sha256:be8dbf4552e00ba74e9ac3a4b5cf2eaadc0262cba94e7415adc93893f827aaae",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:aade5dd6c456aaffebdab1662431e2053ea8fcafae3e738cc6284b8e26604daf"
+                  "digest": "sha256:be8dbf4552e00ba74e9ac3a4b5cf2eaadc0262cba94e7415adc93893f827aaae"
                 }
               ]
             },
@@ -1326,28 +1326,28 @@
             },
             "mcp": {
               "definitions_sha256": "9fbadb38ae587ab99f46ea86ab92e82bce634155a6b815377a2a8dc266734c43",
-              "capture_context_sha256": "a2020a2cf7ff203446dad64d4fcf871742d9769467eaf700f9bf1d0e7157a6d6",
+              "capture_context_sha256": "1d376154f4ea711e03a32ab0e5fdb62d950901f657e5bde2571ff569aa7a2314",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "81c8b1d7dc5368e6348962f3b613297fd8a0981f4d57b6929ce8bfad0461116d",
-              "scanner_evidence_sha256": "db6e01a1c1c514e1d903dee35b365aa70292cf6300c6ea37598cb31ede0e3092",
-              "attestation_bundle_sha256": "9f0f0a03ef1b9ff171b823263298ee1574407fd994418073d9ecf9dbe6dcfec2",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "bf963c3b274e5560eb66bca583368eef92a7775dc55d6047f85a90f40e4756be",
+              "scanner_evidence_sha256": "7a7a75ab5b72da78d7c683aa98bbf9221ba31a4ef4ffe0fb2bc44101895f0461",
+              "attestation_bundle_sha256": "9ab17c76e3bd2fac01935a9716298b66cb10ecbf4d85b3b6e65849b67702aebb",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "0dd00afedd0e435a7dd33e20a034727a7e2a9ca143a73e0ada38d56158f164e3"
+              "verification_sha256": "84fc3921c7197cf9fd9cbe66af26fadffbc1518d19d5393dbdfd38554d275b5d"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:aade5dd6c456aaffebdab1662431e2053ea8fcafae3e738cc6284b8e26604daf",
-              "sbom.spdx.json": "sha256:81c8b1d7dc5368e6348962f3b613297fd8a0981f4d57b6929ce8bfad0461116d",
+              "image-manifest.json": "sha256:be8dbf4552e00ba74e9ac3a4b5cf2eaadc0262cba94e7415adc93893f827aaae",
+              "sbom.spdx.json": "sha256:bf963c3b274e5560eb66bca583368eef92a7775dc55d6047f85a90f40e4756be",
               "mcp-definitions.json": "sha256:9fbadb38ae587ab99f46ea86ab92e82bce634155a6b815377a2a8dc266734c43",
-              "mcp-capture-context.json": "sha256:a2020a2cf7ff203446dad64d4fcf871742d9769467eaf700f9bf1d0e7157a6d6",
-              "trivy.json": "sha256:db6e01a1c1c514e1d903dee35b365aa70292cf6300c6ea37598cb31ede0e3092",
-              "attestation-bundle.json": "sha256:9f0f0a03ef1b9ff171b823263298ee1574407fd994418073d9ecf9dbe6dcfec2",
+              "mcp-capture-context.json": "sha256:1d376154f4ea711e03a32ab0e5fdb62d950901f657e5bde2571ff569aa7a2314",
+              "trivy.json": "sha256:7a7a75ab5b72da78d7c683aa98bbf9221ba31a4ef4ffe0fb2bc44101895f0461",
+              "attestation-bundle.json": "sha256:9ab17c76e3bd2fac01935a9716298b66cb10ecbf4d85b3b6e65849b67702aebb",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:0dd00afedd0e435a7dd33e20a034727a7e2a9ca143a73e0ada38d56158f164e3"
+              "verification.json": "sha256:84fc3921c7197cf9fd9cbe66af26fadffbc1518d19d5393dbdfd38554d275b5d"
             },
             "data_requirements": {
               "mode": "none",
@@ -1360,18 +1360,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/pubtator-link",
-            "version": "8.0.2",
+            "version": "8.0.4",
             "source": {
-              "tag": "v8.0.2",
-              "revision": "773623a003b35af71e89a3fd8e0694134be0e2d9"
+              "tag": "v8.0.4",
+              "revision": "4560a13c83110560bd608daf3cb87921d141fe02"
             },
             "image": {
               "name": "ghcr.io/berntpopp/pubtator-link",
-              "digest": "sha256:46e8a90de3e99df2698de5d9db310def2fc288bb3e7250522376184577c96bce",
+              "digest": "sha256:49355ef6ecfa6f8d9cfccc9a8594bc28d937dbfa924f02957105e2c56b25dbfb",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:46e8a90de3e99df2698de5d9db310def2fc288bb3e7250522376184577c96bce"
+                  "digest": "sha256:49355ef6ecfa6f8d9cfccc9a8594bc28d937dbfa924f02957105e2c56b25dbfb"
                 }
               ]
             },
@@ -1382,28 +1382,28 @@
             },
             "mcp": {
               "definitions_sha256": "4745151b24524a4858afebac59b84f1660cb20be0cd89e9915269a49ff8eab96",
-              "capture_context_sha256": "c78290f7b65ce63e337e34a83d8042fdfc474d06a81e4e53cc4ac9e5018e24f0",
+              "capture_context_sha256": "b2eeb35e832629e8c2d989352acb88375c1cc1c0715afef8536563d92aeb1f2d",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "aa5ebf401893fda52a9d37c5c860116f672c3cee3d262a1b36ee8163ca7c43ad",
-              "scanner_evidence_sha256": "c3266221ef6fcd67a39c68b6ea040ac9d8c9b2a95d47f7675840b439b7de2a7a",
-              "attestation_bundle_sha256": "65ead3ce3ff382437b65ad275edfddaddb897d2e83456778b08d6fe7ee8840cc",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "b6363d91ab1932e7f46c190fa4dbb33d61d62841f68dd91cd9dab963b97e5402",
+              "scanner_evidence_sha256": "e1351923bba32f49fe75dfc499025f940baad35802fa004bdc1bbdae3d05bd2d",
+              "attestation_bundle_sha256": "8bb9195bd4c1e7de4da8b1738e0c3da71c14987f0659b40267e7a617f47b133c",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "db628429f2453425d421b52fb7eb8e523f0c62106da544f9053211ecbb0f074e"
+              "verification_sha256": "38b9bd2499276e9e6467770463ee9545c65a1b36e0ab39313b94aed4565cf899"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:46e8a90de3e99df2698de5d9db310def2fc288bb3e7250522376184577c96bce",
-              "sbom.spdx.json": "sha256:aa5ebf401893fda52a9d37c5c860116f672c3cee3d262a1b36ee8163ca7c43ad",
+              "image-manifest.json": "sha256:49355ef6ecfa6f8d9cfccc9a8594bc28d937dbfa924f02957105e2c56b25dbfb",
+              "sbom.spdx.json": "sha256:b6363d91ab1932e7f46c190fa4dbb33d61d62841f68dd91cd9dab963b97e5402",
               "mcp-definitions.json": "sha256:4745151b24524a4858afebac59b84f1660cb20be0cd89e9915269a49ff8eab96",
-              "mcp-capture-context.json": "sha256:c78290f7b65ce63e337e34a83d8042fdfc474d06a81e4e53cc4ac9e5018e24f0",
-              "trivy.json": "sha256:c3266221ef6fcd67a39c68b6ea040ac9d8c9b2a95d47f7675840b439b7de2a7a",
-              "attestation-bundle.json": "sha256:65ead3ce3ff382437b65ad275edfddaddb897d2e83456778b08d6fe7ee8840cc",
+              "mcp-capture-context.json": "sha256:b2eeb35e832629e8c2d989352acb88375c1cc1c0715afef8536563d92aeb1f2d",
+              "trivy.json": "sha256:e1351923bba32f49fe75dfc499025f940baad35802fa004bdc1bbdae3d05bd2d",
+              "attestation-bundle.json": "sha256:8bb9195bd4c1e7de4da8b1738e0c3da71c14987f0659b40267e7a617f47b133c",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:db628429f2453425d421b52fb7eb8e523f0c62106da544f9053211ecbb0f074e"
+              "verification.json": "sha256:38b9bd2499276e9e6467770463ee9545c65a1b36e0ab39313b94aed4565cf899"
             },
             "data_requirements": {
               "mode": "none",
@@ -1416,18 +1416,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/spliceailookup-link",
-            "version": "4.4.1",
+            "version": "4.4.2",
             "source": {
-              "tag": "v4.4.1",
-              "revision": "71a8b04c50540b4fee0edf27d7e2dc56b4ca4eab"
+              "tag": "v4.4.2",
+              "revision": "846b1cc54f531516a072a4cba9b7a1ed0db555ec"
             },
             "image": {
               "name": "ghcr.io/berntpopp/spliceailookup-link",
-              "digest": "sha256:f3acc0bfa3b3a00d616455ecfbf8e7a07a2da2c69bc4cbd41478dcd7408c17d0",
+              "digest": "sha256:e98a0f10fc091328987b96789b06f09b8109a30a28616012fa8df9a50e22be3c",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:f3acc0bfa3b3a00d616455ecfbf8e7a07a2da2c69bc4cbd41478dcd7408c17d0"
+                  "digest": "sha256:e98a0f10fc091328987b96789b06f09b8109a30a28616012fa8df9a50e22be3c"
                 }
               ]
             },
@@ -1438,28 +1438,28 @@
             },
             "mcp": {
               "definitions_sha256": "491bfa94d559ef28ab4d74b30db934414edd10cd2063d2ecf16453f83c24ea9c",
-              "capture_context_sha256": "68f2b5cca3441fc4dc9d45ca5030500cdc904c760e3685ff1e01a19292d73ecf",
+              "capture_context_sha256": "b0e8285cc81d5a3f5b282c88b98f5cebc750891c07f157fb22ec260409d682ff",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "1eeb2dfdfece21f830a8cc9cccdae9e3aa995dfd02f38d783833a90a7e075751",
-              "scanner_evidence_sha256": "38d9d405b3623c2906180c740256b1d8e697064de65371842ec99191359e274f",
-              "attestation_bundle_sha256": "bfd44c080fd01ac3eb9cad96c2ecd67d191d8f89d84d02608d0f040dd14b7924",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "75cba0fcd6fc8cb1ef4cd8aeede7dc4b7d8d1721bc0758ce621e7d0f85e6eb4f",
+              "scanner_evidence_sha256": "fad7feaee830fa4ef26a960e0f86432d86e51a4037abe1cc3e64882ef1aabab0",
+              "attestation_bundle_sha256": "6b8b5d8921213f7db176c507cf1b0ee5b4457569d6649e6fff8ebe31de3d2ad3",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "f736674f8f43c162fbd0358442bd40b357e3732a3c386397e4d33004e0519117"
+              "verification_sha256": "20cc707387255b5f6922fe4cc135f8ca31ad4ccc754e48089e39b242455cd1c8"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:f3acc0bfa3b3a00d616455ecfbf8e7a07a2da2c69bc4cbd41478dcd7408c17d0",
-              "sbom.spdx.json": "sha256:1eeb2dfdfece21f830a8cc9cccdae9e3aa995dfd02f38d783833a90a7e075751",
+              "image-manifest.json": "sha256:e98a0f10fc091328987b96789b06f09b8109a30a28616012fa8df9a50e22be3c",
+              "sbom.spdx.json": "sha256:75cba0fcd6fc8cb1ef4cd8aeede7dc4b7d8d1721bc0758ce621e7d0f85e6eb4f",
               "mcp-definitions.json": "sha256:491bfa94d559ef28ab4d74b30db934414edd10cd2063d2ecf16453f83c24ea9c",
-              "mcp-capture-context.json": "sha256:68f2b5cca3441fc4dc9d45ca5030500cdc904c760e3685ff1e01a19292d73ecf",
-              "trivy.json": "sha256:38d9d405b3623c2906180c740256b1d8e697064de65371842ec99191359e274f",
-              "attestation-bundle.json": "sha256:bfd44c080fd01ac3eb9cad96c2ecd67d191d8f89d84d02608d0f040dd14b7924",
+              "mcp-capture-context.json": "sha256:b0e8285cc81d5a3f5b282c88b98f5cebc750891c07f157fb22ec260409d682ff",
+              "trivy.json": "sha256:fad7feaee830fa4ef26a960e0f86432d86e51a4037abe1cc3e64882ef1aabab0",
+              "attestation-bundle.json": "sha256:6b8b5d8921213f7db176c507cf1b0ee5b4457569d6649e6fff8ebe31de3d2ad3",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:f736674f8f43c162fbd0358442bd40b357e3732a3c386397e4d33004e0519117"
+              "verification.json": "sha256:20cc707387255b5f6922fe4cc135f8ca31ad4ccc754e48089e39b242455cd1c8"
             },
             "data_requirements": {
               "mode": "none",
@@ -1472,18 +1472,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/strchive-link",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "source": {
-              "tag": "v0.4.1",
-              "revision": "999a58887cf60e8cc29a7bab14cbcc983aafcd7a"
+              "tag": "v0.4.2",
+              "revision": "16d94d3f275e2ea665499dc807d08b9426cd5ae8"
             },
             "image": {
               "name": "ghcr.io/berntpopp/strchive-link",
-              "digest": "sha256:42cee1e96cec9fc5ef21d3b1e1820d6aa3d36a88df053fdef09628935848cddd",
+              "digest": "sha256:58c3c87d9cc4627015773288074ba785a0563964f2f22360432234a17d871be9",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:42cee1e96cec9fc5ef21d3b1e1820d6aa3d36a88df053fdef09628935848cddd"
+                  "digest": "sha256:58c3c87d9cc4627015773288074ba785a0563964f2f22360432234a17d871be9"
                 }
               ]
             },
@@ -1494,28 +1494,28 @@
             },
             "mcp": {
               "definitions_sha256": "0276853fce5f114b826cf645e1aa281369d31b4af29036b05cc0805c787962e0",
-              "capture_context_sha256": "c3e2b7b1bfb1b7866ff615c6149ab40648e93b065b7d7ff2e7483ae1a66a0371",
+              "capture_context_sha256": "41eb530923d995d1ee4fe7f3215e4cd5f8c0287c0d91a558d98351b9b7cd8176",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "64635b13e173f54ba5968269b3112de7e61083def9d0e9d396267836263f9f2e",
-              "scanner_evidence_sha256": "9acd28a94d178c720ffc24d20b4c55d85b5c5e175e32e16fc7f7c641bb3af044",
-              "attestation_bundle_sha256": "284798ff6f55cd2ba6cc60220dc09457aaffecf2fde6d450b7630459b5430251",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "eb5c51389dc8a6da0c29e2a2f471d805eae15a6fa0b47d724dffaf0d28561f38",
+              "scanner_evidence_sha256": "f3005206abd591f356acd72fad7d6b429e953684b64a933d1ef8d3d3b4031c61",
+              "attestation_bundle_sha256": "54d5d8711c5e27aff037dacc2d765f9cc787eadd375088f2426992aabcf931e1",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "b9d1289a91fc7b26ec0836561df087134611fa56d82a0427fe25322796f29bb1"
+              "verification_sha256": "e09c7c384054686ea41ee52f37bee40e6ae2bf91e34f1372cfa5270d8dc2ba99"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:42cee1e96cec9fc5ef21d3b1e1820d6aa3d36a88df053fdef09628935848cddd",
-              "sbom.spdx.json": "sha256:64635b13e173f54ba5968269b3112de7e61083def9d0e9d396267836263f9f2e",
+              "image-manifest.json": "sha256:58c3c87d9cc4627015773288074ba785a0563964f2f22360432234a17d871be9",
+              "sbom.spdx.json": "sha256:eb5c51389dc8a6da0c29e2a2f471d805eae15a6fa0b47d724dffaf0d28561f38",
               "mcp-definitions.json": "sha256:0276853fce5f114b826cf645e1aa281369d31b4af29036b05cc0805c787962e0",
-              "mcp-capture-context.json": "sha256:c3e2b7b1bfb1b7866ff615c6149ab40648e93b065b7d7ff2e7483ae1a66a0371",
-              "trivy.json": "sha256:9acd28a94d178c720ffc24d20b4c55d85b5c5e175e32e16fc7f7c641bb3af044",
-              "attestation-bundle.json": "sha256:284798ff6f55cd2ba6cc60220dc09457aaffecf2fde6d450b7630459b5430251",
+              "mcp-capture-context.json": "sha256:41eb530923d995d1ee4fe7f3215e4cd5f8c0287c0d91a558d98351b9b7cd8176",
+              "trivy.json": "sha256:f3005206abd591f356acd72fad7d6b429e953684b64a933d1ef8d3d3b4031c61",
+              "attestation-bundle.json": "sha256:54d5d8711c5e27aff037dacc2d765f9cc787eadd375088f2426992aabcf931e1",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:b9d1289a91fc7b26ec0836561df087134611fa56d82a0427fe25322796f29bb1"
+              "verification.json": "sha256:e09c7c384054686ea41ee52f37bee40e6ae2bf91e34f1372cfa5270d8dc2ba99"
             },
             "data_requirements": {
               "release_tag": "strchive-e964fa88df3b2189ee478cbd6eaad15bb28e3a0a",
@@ -1531,18 +1531,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/stringdb-link",
-            "version": "4.7.1",
+            "version": "4.7.2",
             "source": {
-              "tag": "v4.7.1",
-              "revision": "0353e7fd18ae2be18b16fed414cb2fce132ff525"
+              "tag": "v4.7.2",
+              "revision": "5df866b741c038fd96d417912a2cb4442ae5d058"
             },
             "image": {
               "name": "ghcr.io/berntpopp/stringdb-link",
-              "digest": "sha256:45dd7a2f64874eaf213e480659935337fae7be19be59eaeefe8dd39eda2695a8",
+              "digest": "sha256:8138eaed819e7c91d90bf6afe14a42e9bb92722b67312b1bc596450e87267ad8",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:45dd7a2f64874eaf213e480659935337fae7be19be59eaeefe8dd39eda2695a8"
+                  "digest": "sha256:8138eaed819e7c91d90bf6afe14a42e9bb92722b67312b1bc596450e87267ad8"
                 }
               ]
             },
@@ -1553,28 +1553,28 @@
             },
             "mcp": {
               "definitions_sha256": "e7eb83412332702dded220bc915f14f80276deb94526230b1530331dd636153f",
-              "capture_context_sha256": "0edcaaf359ecf8e0d427106fbc8bdc3be821cc63312e7e7a90ee1e93188336a6",
+              "capture_context_sha256": "807c135318eb4f951cb538fa1f5f33d8f5e351e7773f9f74ef3df5393a5c2d79",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T07:04:32.419054Z",
-              "sbom_sha256": "3142aa07a8c6a251b5497f2ba15ae3547f12a209871b3f353ba31ac345fe7f19",
-              "scanner_evidence_sha256": "8cd8fbc114304b6d83a647b70418e1b1fb2d917f74ae762f23831fa6b53958f8",
-              "attestation_bundle_sha256": "e1d4afe48e54a7b3f741b719b10d2fde3e86c5c32cdfdb69cd889da495b1d562",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "d7c8dc122a3512ae4650f27490e534c5afd4eb56f897da6f55d44a892b58600e",
+              "scanner_evidence_sha256": "970393cf8f36bd63b2733fbe2dc7fd43d394d336153e2b134abd5d28b661c1f4",
+              "attestation_bundle_sha256": "089db8961345ab7111024846f9a780d05d7410aa4c64285ec99b041353e6d36a",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "efa901bd8d48a1bca684cd8eb3fa2f33102730dce0127fa340799ee02c26849f"
+              "verification_sha256": "71a707f79b75b8dcf1df1624128ceee979185068b1d26d43d93a7fc58dfd2a61"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:45dd7a2f64874eaf213e480659935337fae7be19be59eaeefe8dd39eda2695a8",
-              "sbom.spdx.json": "sha256:3142aa07a8c6a251b5497f2ba15ae3547f12a209871b3f353ba31ac345fe7f19",
+              "image-manifest.json": "sha256:8138eaed819e7c91d90bf6afe14a42e9bb92722b67312b1bc596450e87267ad8",
+              "sbom.spdx.json": "sha256:d7c8dc122a3512ae4650f27490e534c5afd4eb56f897da6f55d44a892b58600e",
               "mcp-definitions.json": "sha256:e7eb83412332702dded220bc915f14f80276deb94526230b1530331dd636153f",
-              "mcp-capture-context.json": "sha256:0edcaaf359ecf8e0d427106fbc8bdc3be821cc63312e7e7a90ee1e93188336a6",
-              "trivy.json": "sha256:8cd8fbc114304b6d83a647b70418e1b1fb2d917f74ae762f23831fa6b53958f8",
-              "attestation-bundle.json": "sha256:e1d4afe48e54a7b3f741b719b10d2fde3e86c5c32cdfdb69cd889da495b1d562",
+              "mcp-capture-context.json": "sha256:807c135318eb4f951cb538fa1f5f33d8f5e351e7773f9f74ef3df5393a5c2d79",
+              "trivy.json": "sha256:970393cf8f36bd63b2733fbe2dc7fd43d394d336153e2b134abd5d28b661c1f4",
+              "attestation-bundle.json": "sha256:089db8961345ab7111024846f9a780d05d7410aa4c64285ec99b041353e6d36a",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:efa901bd8d48a1bca684cd8eb3fa2f33102730dce0127fa340799ee02c26849f"
+              "verification.json": "sha256:71a707f79b75b8dcf1df1624128ceee979185068b1d26d43d93a7fc58dfd2a61"
             },
             "data_requirements": {
               "mode": "none",
@@ -1587,18 +1587,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/ucsc-link",
-            "version": "0.8.0",
+            "version": "0.8.1",
             "source": {
-              "tag": "v0.8.0",
-              "revision": "ca4b9b1ee6ddd4526310eab677cb43c0faac3bf5"
+              "tag": "v0.8.1",
+              "revision": "6d33e92d7436c8cc29753d76893a5b03c4d3263c"
             },
             "image": {
               "name": "ghcr.io/berntpopp/ucsc-link",
-              "digest": "sha256:911b7c55c04e0bd9aced0ad312a3c66965235ce0e01101726c3d12d1ec2c7969",
+              "digest": "sha256:0dba99a5757a65078675e956438742f7e9b6a6e3ff36264f4112c2309df44d78",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:911b7c55c04e0bd9aced0ad312a3c66965235ce0e01101726c3d12d1ec2c7969"
+                  "digest": "sha256:0dba99a5757a65078675e956438742f7e9b6a6e3ff36264f4112c2309df44d78"
                 }
               ]
             },
@@ -1609,28 +1609,28 @@
             },
             "mcp": {
               "definitions_sha256": "9f5ef426852e70e25c4e159770ed2f0ac11e3648587bd3c4a42ab67e172326e7",
-              "capture_context_sha256": "5d94103689603296352d730e8e547876dc0bb098bb2e2821bf2e48bca0c6671e",
+              "capture_context_sha256": "5763df28c5d1584f0492ab6220fbe9bc68f16b2a45a576e50b3dbe80f9e9eb60",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T01:07:25.616332Z",
-              "sbom_sha256": "d33020ea1b0c4f205f393c92f39072ed2cd409560ada7e0d05fa730c8a926f68",
-              "scanner_evidence_sha256": "5f393477c81486220f520b893fedb3e057cfaa11dd9f378a4d82ad14f5f9acde",
-              "attestation_bundle_sha256": "fc71860192a533fab877b202b04524c718a785afe597a4abf0f49b08854345a9",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "2a9c1cdb7267d530b48f515226f0ff3292a2166a3cb1dc03030929c440995413",
+              "scanner_evidence_sha256": "2333d5943f428c1c4b6aa8c85c7629370e1d3a49e3eb733eb34d6b350812b48d",
+              "attestation_bundle_sha256": "2ff1fba6231cb15a72f3682268f7422e00f1c83229828c2415d627d7512ddccc",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "a3a3e70907ecfd8487162f72d399967940965999cce239f3aefb44f3ca2aa7fb"
+              "verification_sha256": "0933c203d40931922de89a59aed20cf9696337ff5b205b494e020e581b733e35"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:911b7c55c04e0bd9aced0ad312a3c66965235ce0e01101726c3d12d1ec2c7969",
-              "sbom.spdx.json": "sha256:d33020ea1b0c4f205f393c92f39072ed2cd409560ada7e0d05fa730c8a926f68",
+              "image-manifest.json": "sha256:0dba99a5757a65078675e956438742f7e9b6a6e3ff36264f4112c2309df44d78",
+              "sbom.spdx.json": "sha256:2a9c1cdb7267d530b48f515226f0ff3292a2166a3cb1dc03030929c440995413",
               "mcp-definitions.json": "sha256:9f5ef426852e70e25c4e159770ed2f0ac11e3648587bd3c4a42ab67e172326e7",
-              "mcp-capture-context.json": "sha256:5d94103689603296352d730e8e547876dc0bb098bb2e2821bf2e48bca0c6671e",
-              "trivy.json": "sha256:5f393477c81486220f520b893fedb3e057cfaa11dd9f378a4d82ad14f5f9acde",
-              "attestation-bundle.json": "sha256:fc71860192a533fab877b202b04524c718a785afe597a4abf0f49b08854345a9",
+              "mcp-capture-context.json": "sha256:5763df28c5d1584f0492ab6220fbe9bc68f16b2a45a576e50b3dbe80f9e9eb60",
+              "trivy.json": "sha256:2333d5943f428c1c4b6aa8c85c7629370e1d3a49e3eb733eb34d6b350812b48d",
+              "attestation-bundle.json": "sha256:2ff1fba6231cb15a72f3682268f7422e00f1c83229828c2415d627d7512ddccc",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:a3a3e70907ecfd8487162f72d399967940965999cce239f3aefb44f3ca2aa7fb"
+              "verification.json": "sha256:0933c203d40931922de89a59aed20cf9696337ff5b205b494e020e581b733e35"
             },
             "data_requirements": {
               "mode": "none",
@@ -1643,18 +1643,18 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/uniprot-link",
-            "version": "6.0.3",
+            "version": "6.0.4",
             "source": {
-              "tag": "v6.0.3",
-              "revision": "6be89f781186007a767a84484aa0cb4babbad88e"
+              "tag": "v6.0.4",
+              "revision": "758b852a7e3d63265c2ad3479f94aab844fa8b83"
             },
             "image": {
               "name": "ghcr.io/berntpopp/uniprot-link",
-              "digest": "sha256:2dba25044598067e902430adb3ade202d629df6c552c8e79605220c933ab5e5c",
+              "digest": "sha256:83a4e2912894afb3575a92dfd8a32643bffa0d37f630c935b653f2b64df134e0",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:2dba25044598067e902430adb3ade202d629df6c552c8e79605220c933ab5e5c"
+                  "digest": "sha256:83a4e2912894afb3575a92dfd8a32643bffa0d37f630c935b653f2b64df134e0"
                 }
               ]
             },
@@ -1665,28 +1665,28 @@
             },
             "mcp": {
               "definitions_sha256": "e26ca491b5dd0e05629dc057162385308cef4cf4e0c25001d01e63da28b1de42",
-              "capture_context_sha256": "f80a04a0ee316ff202d4dc7a2b89912d0b8427f8f74020e4a57eee531266c8e7",
+              "capture_context_sha256": "4a3501de2a0c5f32bf9a6ce4ab85e2925f7cb3e5a489a634cb73009608b1e262",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-26T13:14:47.388247Z",
-              "sbom_sha256": "0bce07a41222eaa53de59c353c54b6838d0f41ffcee51a84aed6d03690dbe78a",
-              "scanner_evidence_sha256": "6e84fb1c4e0cf7f5fa237444652f42c5b5e991799ff9f4452188e45ae3e95f0a",
-              "attestation_bundle_sha256": "929c78c33da323f7040f65c089f45046df5774123aaf56d39fecd1aff42d08bf",
+              "database_updated_at": "2026-12-03T01:13:53.815589Z",
+              "sbom_sha256": "2c459ac5d13b657997943a35e31426c3d5be487c50be1b4a61e1c1023e92c586",
+              "scanner_evidence_sha256": "f8ac999733e934bb581bcab87f14660d4f7cf3ea11a8ed603f8e863250470072",
+              "attestation_bundle_sha256": "410f5929795f64d51b768c1408d33f58e1adbe4d8431c6a9f37278edaed8559e",
               "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "bfc3f460948ac7e13adbc3a34009930baf4896f55c7922252e801ea5b7571636"
+              "verification_sha256": "e045ba2731e3134a45ee7038dd518468d61f34245ba8e8aec4a359bf282de9b7"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:2dba25044598067e902430adb3ade202d629df6c552c8e79605220c933ab5e5c",
-              "sbom.spdx.json": "sha256:0bce07a41222eaa53de59c353c54b6838d0f41ffcee51a84aed6d03690dbe78a",
+              "image-manifest.json": "sha256:83a4e2912894afb3575a92dfd8a32643bffa0d37f630c935b653f2b64df134e0",
+              "sbom.spdx.json": "sha256:2c459ac5d13b657997943a35e31426c3d5be487c50be1b4a61e1c1023e92c586",
               "mcp-definitions.json": "sha256:e26ca491b5dd0e05629dc057162385308cef4cf4e0c25001d01e63da28b1de42",
-              "mcp-capture-context.json": "sha256:f80a04a0ee316ff202d4dc7a2b89912d0b8427f8f74020e4a57eee531266c8e7",
-              "trivy.json": "sha256:6e84fb1c4e0cf7f5fa237444652f42c5b5e991799ff9f4452188e45ae3e95f0a",
-              "attestation-bundle.json": "sha256:929c78c33da323f7040f65c089f45046df5774123aaf56d39fecd1aff42d08bf",
+              "mcp-capture-context.json": "sha256:4a3501de2a0c5f32bf9a6ce4ab85e2925f7cb3e5a489a634cb73009608b1e262",
+              "trivy.json": "sha256:f8ac999733e934bb581bcab87f14660d4f7cf3ea11a8ed603f8e863250470072",
+              "attestation-bundle.json": "sha256:410f5929795f64d51b768c1408d33f58e1adbe4d8431c6a9f37278edaed8559e",
               "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:bfc3f460948ac7e13adbc3a34009930baf4896f55c7922252e801ea5b7571636"
+              "verification.json": "sha256:e045ba2731e3134a45ee7038dd518468d61f34245ba8e8aec4a359bf282de9b7"
             },
             "data_requirements": {
               "mode": "none",
@@ -1699,50 +1699,50 @@
           "application_release": {
             "schema_version": 1,
             "repository": "berntpopp/vep-link",
-            "version": "1.3.1",
+            "version": "1.3.5",
             "source": {
-              "tag": "v1.3.1",
-              "revision": "b8d036b75b82ba6b458c027cdff786a9eba3d5f1"
+              "tag": "v1.3.5",
+              "revision": "9593b80b88f70fbe53876db97c501ceeb5c6d095"
             },
             "image": {
               "name": "ghcr.io/berntpopp/vep-link",
-              "digest": "sha256:caffc0cdd2825d8fc9ffbe9cf6f238d939eecf48dbecd6c4bb1fc3bd6f0477fd",
+              "digest": "sha256:faafa2dcc2c083bfb1b26fcefb1bcb17672c77efa796baf1ea6af86721805359",
               "platforms": [
                 {
                   "platform": "linux/amd64",
-                  "digest": "sha256:caffc0cdd2825d8fc9ffbe9cf6f238d939eecf48dbecd6c4bb1fc3bd6f0477fd"
+                  "digest": "sha256:faafa2dcc2c083bfb1b26fcefb1bcb17672c77efa796baf1ea6af86721805359"
                 }
               ]
             },
             "workflow": {
               "caller": "berntpopp/vep-link/.github/workflows/container-release.yml",
               "standard": "berntpopp/genefoundry-router/.github/workflows/_container-release.yml",
-              "standard_revision": "2cd86e35373cc7b1bdd8686ed9c69ca584b00ed9"
+              "standard_revision": "1036947aa48dc48c8371d64a83c4bc513bca2bce"
             },
             "mcp": {
-              "definitions_sha256": "647d0bff1481c12ea15a0acd34c0b05ac1810ae0d5730eac0e30c1c31e4be4bb",
-              "capture_context_sha256": "a5be5f775c3dda3a26cc0a8b78defa367559da17cc16749e8f23d83f89db9ebe",
+              "definitions_sha256": "18cc68edc1f42ed7968e6ed91c1f1e2b4ab903ef8d97a80acd1d094ceb229dd5",
+              "capture_context_sha256": "d4dd8f6dc118b146899acdc196389183bc41be30f20a089ddf2f7123b71f1899",
               "definition_contract": "data-independent"
             },
             "security_evidence": {
               "scanner": "trivy",
               "scanner_version": "0.70.0",
-              "database_updated_at": "2026-11-25T19:00:05.492170Z",
-              "sbom_sha256": "368efefba303380145532b2c86b66aa9e1bb23e0e815f2789ff9a590899b0b47",
-              "scanner_evidence_sha256": "7d7f01d6cacece51dc563a13ec7b113c594e9b771c1a1c901b2e5b244a948fb4",
-              "attestation_bundle_sha256": "854f7df628ea66eb92aebca617b8e5ba5bbe0dcdf475f5817ad62c6b7373eef9",
-              "trusted_root_sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification_sha256": "f381a9f3b89783e8bf0bcfef54140097c12bd2421ba77b932eaaf9d4b48dcd08"
+              "database_updated_at": "2026-12-07T01:06:13.139285Z",
+              "sbom_sha256": "7e7a654603dc6db46bab79b380c212fcc82e614a7c90ef531572e8b127dc53f6",
+              "scanner_evidence_sha256": "572ea5707cfdcdae324013b93eb60f6e0deb0c8871972af6f208d7847a233a62",
+              "attestation_bundle_sha256": "9febd6fedfb6fbbacf496c9e815f482d2fff05b4d032b42d212b06faa2bc92a2",
+              "trusted_root_sha256": "b751601b8a079b8cbacff365715fa4f4dd769f90aed105cf517debc3903fcd91",
+              "verification_sha256": "35247c5337a9134e124c1757a03993bd169f43618bc380a20e5d6c38bade2568"
             },
             "release_assets": {
-              "image-manifest.json": "sha256:caffc0cdd2825d8fc9ffbe9cf6f238d939eecf48dbecd6c4bb1fc3bd6f0477fd",
-              "sbom.spdx.json": "sha256:368efefba303380145532b2c86b66aa9e1bb23e0e815f2789ff9a590899b0b47",
-              "mcp-definitions.json": "sha256:647d0bff1481c12ea15a0acd34c0b05ac1810ae0d5730eac0e30c1c31e4be4bb",
-              "mcp-capture-context.json": "sha256:a5be5f775c3dda3a26cc0a8b78defa367559da17cc16749e8f23d83f89db9ebe",
-              "trivy.json": "sha256:7d7f01d6cacece51dc563a13ec7b113c594e9b771c1a1c901b2e5b244a948fb4",
-              "attestation-bundle.json": "sha256:854f7df628ea66eb92aebca617b8e5ba5bbe0dcdf475f5817ad62c6b7373eef9",
-              "trusted-root.json": "sha256:65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
-              "verification.json": "sha256:f381a9f3b89783e8bf0bcfef54140097c12bd2421ba77b932eaaf9d4b48dcd08"
+              "image-manifest.json": "sha256:faafa2dcc2c083bfb1b26fcefb1bcb17672c77efa796baf1ea6af86721805359",
+              "sbom.spdx.json": "sha256:7e7a654603dc6db46bab79b380c212fcc82e614a7c90ef531572e8b127dc53f6",
+              "mcp-definitions.json": "sha256:18cc68edc1f42ed7968e6ed91c1f1e2b4ab903ef8d97a80acd1d094ceb229dd5",
+              "mcp-capture-context.json": "sha256:d4dd8f6dc118b146899acdc196389183bc41be30f20a089ddf2f7123b71f1899",
+              "trivy.json": "sha256:572ea5707cfdcdae324013b93eb60f6e0deb0c8871972af6f208d7847a233a62",
+              "attestation-bundle.json": "sha256:9febd6fedfb6fbbacf496c9e815f482d2fff05b4d032b42d212b06faa2bc92a2",
+              "trusted-root.json": "sha256:b751601b8a079b8cbacff365715fa4f4dd769f90aed105cf517debc3903fcd91",
+              "verification.json": "sha256:35247c5337a9134e124c1757a03993bd169f43618bc380a20e5d6c38bade2568"
             },
             "data_requirements": {
               "mode": "none",
@@ -1755,7 +1755,7 @@
   },
   "backends": {
     "gnomad": {
-      "version": "10.0.3",
+      "version": "10.0.5",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -3371,7 +3371,7 @@
       ]
     },
     "ucsc": {
-      "version": "0.8.0",
+      "version": "0.8.1",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -3873,7 +3873,7 @@
       ]
     },
     "gtex": {
-      "version": "4.1.2",
+      "version": "4.1.3",
       "tools": [
         {
           "name": "search",
@@ -4605,7 +4605,7 @@
       ]
     },
     "hgnc": {
-      "version": "3.1.0",
+      "version": "3.1.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -5139,7 +5139,7 @@
       ]
     },
     "mgi": {
-      "version": "0.10.1",
+      "version": "0.10.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -5823,7 +5823,7 @@
       ]
     },
     "uniprot": {
-      "version": "6.0.3",
+      "version": "6.0.4",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -6801,7 +6801,7 @@
       ]
     },
     "clingen": {
-      "version": "5.0.1",
+      "version": "5.0.4",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -8051,7 +8051,7 @@
       ]
     },
     "gencc": {
-      "version": "0.13.1",
+      "version": "0.13.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -8880,7 +8880,7 @@
       ]
     },
     "litvar": {
-      "version": "6.4.1",
+      "version": "6.4.2",
       "tools": [
         {
           "name": "search_genetic_variants",
@@ -9164,7 +9164,7 @@
       ]
     },
     "stringdb": {
-      "version": "4.7.1",
+      "version": "4.7.2",
       "tools": [
         {
           "name": "resolve_protein_identifiers",
@@ -9500,15 +9500,6 @@
             ],
             "additionalProperties": false,
             "$defs": {
-              "NetworkType": {
-                "type": "string",
-                "enum": [
-                  "functional",
-                  "physical"
-                ],
-                "title": "NetworkType",
-                "description": "Network types supported by STRING."
-              },
               "NetworkFlavor": {
                 "type": "string",
                 "enum": [
@@ -9518,6 +9509,15 @@
                 ],
                 "title": "NetworkFlavor",
                 "description": "Network visualization styles supported by STRING."
+              },
+              "NetworkType": {
+                "type": "string",
+                "enum": [
+                  "functional",
+                  "physical"
+                ],
+                "title": "NetworkType",
+                "description": "Network types supported by STRING."
               }
             }
           },
@@ -10073,15 +10073,15 @@
             ],
             "additionalProperties": false,
             "$defs": {
-              "ImageFormat": {
+              "NetworkFlavor": {
                 "type": "string",
                 "enum": [
-                  "image",
-                  "highres_image",
-                  "svg"
+                  "evidence",
+                  "confidence",
+                  "actions"
                 ],
-                "title": "ImageFormat",
-                "description": "Image formats for network visualization."
+                "title": "NetworkFlavor",
+                "description": "Network visualization styles supported by STRING."
               },
               "NetworkType": {
                 "type": "string",
@@ -10092,15 +10092,15 @@
                 "title": "NetworkType",
                 "description": "Network types supported by STRING."
               },
-              "NetworkFlavor": {
+              "ImageFormat": {
                 "type": "string",
                 "enum": [
-                  "evidence",
-                  "confidence",
-                  "actions"
+                  "image",
+                  "highres_image",
+                  "svg"
                 ],
-                "title": "NetworkFlavor",
-                "description": "Network visualization styles supported by STRING."
+                "title": "ImageFormat",
+                "description": "Image formats for network visualization."
               }
             }
           },
@@ -10123,7 +10123,7 @@
       ]
     },
     "strchive": {
-      "version": "0.4.1",
+      "version": "0.4.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -10368,7 +10368,7 @@
       ]
     },
     "autopvs1": {
-      "version": "4.3.2",
+      "version": "4.3.5",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -10874,7 +10874,7 @@
       ]
     },
     "spliceai": {
-      "version": "4.4.1",
+      "version": "4.4.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -11520,7 +11520,7 @@
       ]
     },
     "genereviews": {
-      "version": "5.5.1",
+      "version": "5.5.3",
       "tools": [
         {
           "name": "search_genereviews",
@@ -12503,7 +12503,7 @@
       ]
     },
     "pubtator": {
-      "version": "8.0.2",
+      "version": "8.0.4",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -15231,7 +15231,7 @@
       ]
     },
     "clinvar": {
-      "version": "0.12.1",
+      "version": "0.12.4",
       "tools": [
         {
           "name": "get_variant",
@@ -16121,7 +16121,7 @@
       ]
     },
     "mitomap": {
-      "version": "0.4.1",
+      "version": "0.4.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -16400,7 +16400,7 @@
       ]
     },
     "vep": {
-      "version": "1.3.1",
+      "version": "1.3.5",
       "tools": [
         {
           "name": "get_capabilities",
@@ -16628,7 +16628,7 @@
                   }
                 ],
                 "default": null,
-                "description": "Optional VEP flag overrides (keys must be in the allowlist; call get_capabilities for the set). Plugins like SpliceAI / dbNSFP are instance-dependent."
+                "description": "Optional VEP flag overrides (keys must be in the allowlist; call get_capabilities for the set). LoF=1 (LOFTEE), NMD=1 (GRCh38 only) and SpliceAI=1 add lof/lof_filter/lof_flags/lof_info, nmd and spliceai to each transcript."
               }
             },
             "required": [
@@ -16830,7 +16830,7 @@
       ]
     },
     "panelapp": {
-      "version": "0.11.1",
+      "version": "0.11.2",
       "tools": [
         {
           "name": "search_panels",
@@ -17466,7 +17466,7 @@
       ]
     },
     "mondo": {
-      "version": "0.13.1",
+      "version": "0.13.4",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -18202,7 +18202,7 @@
       ]
     },
     "mavedb": {
-      "version": "0.10.2",
+      "version": "0.10.4",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -19342,7 +19342,7 @@
       ]
     },
     "hpo": {
-      "version": "0.16.1",
+      "version": "0.16.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -20530,7 +20530,7 @@
       ]
     },
     "metadome": {
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -21167,7 +21167,7 @@
       ]
     },
     "orphanet": {
-      "version": "0.10.1",
+      "version": "0.10.3",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -22361,7 +22361,7 @@
       ]
     },
     "clinpgx": {
-      "version": "0.1.26",
+      "version": "0.1.28",
       "tools": [
         {
           "name": "get_api_schema",
@@ -24060,7 +24060,7 @@
       ]
     },
     "pgscatalog": {
-      "version": "0.5.1",
+      "version": "0.5.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -24495,7 +24495,7 @@
       ]
     },
     "civic": {
-      "version": "0.3.1",
+      "version": "0.3.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -25143,7 +25143,7 @@
       ]
     },
     "cbioportal": {
-      "version": "0.4.0",
+      "version": "0.4.1",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -25700,7 +25700,7 @@
       ]
     },
     "opentargets": {
-      "version": "0.3.1",
+      "version": "0.3.2",
       "tools": [
         {
           "name": "get_server_capabilities",
@@ -26103,7 +26103,7 @@
       ]
     },
     "moalmanac": {
-      "version": "0.4.0",
+      "version": "0.4.1",
       "tools": [
         {
           "name": "get_server_capabilities",
