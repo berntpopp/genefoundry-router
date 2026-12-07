@@ -28,7 +28,7 @@ from urllib.parse import quote, urlsplit
 
 import yaml
 
-from genefoundry_router.community_guard import _REMOVE
+from genefoundry_router.community_guard import _REMOVE_TABLE
 from genefoundry_router.config import load_community_registry, load_registry
 from genefoundry_router.egress import check_community_url, is_public_ip, resolve_host
 from genefoundry_router.exceptions import RegistryError
@@ -67,8 +67,8 @@ def lint(label: str, value: Any) -> list[str]:
     """Every string must be NFC and free of the Response Envelope v1.2 removal set."""
     errors = []
     for text in _strings(value):
-        if match := _REMOVE.search(text):
-            errors.append(f"{label}: forbidden character U+{ord(match.group()):04X} in {text!r}")
+        if (bad := next((ord(ch) for ch in text if ord(ch) in _REMOVE_TABLE), None)) is not None:
+            errors.append(f"{label}: forbidden character U+{bad:04X} in {text!r}")
         elif unicodedata.normalize("NFC", text) != text:
             errors.append(f"{label}: text is not NFC: {text!r}")
     return errors

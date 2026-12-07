@@ -141,6 +141,15 @@ def test_tag_characters_bidi_marks_and_soft_hyphen_are_removed() -> None:
     assert clean("BR\U000e0041\U000e007fAF‎‏؜­") == "BRAF"
 
 
+def test_removal_set_preserves_tab_lf_cr_and_boundaries() -> None:
+    # Exact Response Envelope v1.2 + #398 codepoint count (208), preserving tab/LF/CR and adjacent codepoints.
+    assert len(community_guard._REMOVE_TABLE) == 208
+    assert clean("\t\n\r ~" + "\u00a0\u200a\u2010\u2029\u202f\u2065\u206a\U000e0080") == (
+        "\t\n\r ~\u00a0\u200a\u2010\u2029\u202f\u2065\u206a\U000e0080"
+    )
+    assert clean("".join(chr(cp) for cp in community_guard._REMOVE_TABLE)) == ""
+
+
 def test_nfd_comes_out_nfc() -> None:
     nfd = unicodedata.normalize("NFD", "Sjögren café")
     assert clean(nfd) == unicodedata.normalize("NFC", nfd) != nfd
