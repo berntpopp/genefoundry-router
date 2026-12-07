@@ -110,7 +110,9 @@ jobs:
           else
             lock_hash="$(sha256sum package.json | cut -d' ' -f1)"
           fi
-          scope="ci-v1-${repository//\//-}-${dockerfile//\//-}-${platform//\//-}-${dockerfile_hash:0:16}-${buildx_hash:0:16}-${lock_hash:0:16}"
+          # Daily bucket: a cached `apt-get upgrade` layer must not outlive OS security fixes.
+          os_day="$(date -u +%Y%m%d)"
+          scope="ci-v1-${repository//\//-}-${dockerfile//\//-}-${platform//\//-}-${dockerfile_hash:0:16}-${buildx_hash:0:16}-${lock_hash:0:16}-${os_day}"
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
 
       - name: Build production OCI layout once
