@@ -4,6 +4,8 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-07
+
 ### Fixed
 
 - **Container CI cache no longer pins stale OS packages (`_container-ci.yml`).** The BuildKit GHA cache scope now includes the UTC day, so the caller's `apt-get upgrade` layer is re-resolved at least daily instead of being replayed from cache until the Dockerfile or lockfile changes. Previously a fixed Debian advisory (e.g. openssl `3.5.10-1~deb13u1`, CVE-2026-107494/CVE-2026-124709) kept failing the `fixable-high-critical-v1` gate in every caller with a warm cache. The vulnerability policy itself is unchanged.
