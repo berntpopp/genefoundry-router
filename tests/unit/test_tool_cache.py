@@ -54,6 +54,16 @@ def test_ttl_defaults_for_slow_backends() -> None:
     assert cache.is_cacheable("gnomad_search_genes") is False
 
 
+def test_health_probes_are_never_cached() -> None:
+    backends = [
+        BackendDef(name="autopvs1", url_env="X", namespace="autopvs1", tool_cache_ttl=86400)
+    ]
+    cache = ToolResponseCache(backends)
+    assert cache.is_cacheable("autopvs1_get_variant_pvs1_data") is True
+    assert cache.is_cacheable("autopvs1_get_server_health") is False
+    assert cache.is_cacheable("vep_check_upstream_health") is False
+
+
 def test_ttl_overrides_from_registry() -> None:
     backends = [
         BackendDef(
