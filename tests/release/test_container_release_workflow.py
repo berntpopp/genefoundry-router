@@ -18,11 +18,11 @@ TRIVY_CACHE_DIR = "${{ github.workspace }}/.cache/trivy"
 ACTION_PINS = {
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-    "astral-sh/setup-uv": "68559e99cc807c1eb7e9238fd43a15bba460eec2",
+    "astral-sh/setup-uv": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
     "docker/setup-buildx-action": "594f3bf4285d9ea8dc53c9a0c9c4092420091003",
     "docker/build-push-action": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
     "aquasecurity/trivy-action": "ed142fd0673e97e23eac54620cfb913e5ce36c25",
-    "anchore/sbom-action": "66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c",
+    "anchore/sbom-action": "dfcb83b97731532d72be422cbc51ee64adb6fd56",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "docker/login-action": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
@@ -31,7 +31,7 @@ ACTION_PINS = {
 }
 
 ACTION_PIN_VERSIONS = {
-    "astral-sh/setup-uv": "v10.3.3",
+    "astral-sh/setup-uv": "v10.4.2",
     "aquasecurity/trivy-action": "v0.36.0",
     "actions/attest-build-provenance": "v4.2.2",
     "actions/attest-sbom": "v4.1.0",

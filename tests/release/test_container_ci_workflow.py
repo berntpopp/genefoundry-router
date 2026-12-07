@@ -23,7 +23,7 @@ ACTION_PINS = {
     "docker/setup-buildx-action": "594f3bf4285d9ea8dc53c9a0c9c4092420091003",
     "docker/build-push-action": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
     "aquasecurity/trivy-action": "ed142fd0673e97e23eac54620cfb913e5ce36c25",
-    "anchore/sbom-action": "66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c",
+    "anchore/sbom-action": "dfcb83b97731532d72be422cbc51ee64adb6fd56",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
 }
 
@@ -32,6 +32,10 @@ ACTION_PIN_VERSIONS = {
 }
 
 ROUTER_IMAGE_ALLOWLIST = {
+    "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/__init__.py",
+    "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/hintdataabc.py",
+    "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/hintdatacode.py",
+    "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/hintdataerror.py",
     "build/.venv/lib/python3.14/site-packages/genefoundry_router/data/__init__.py",
     "build/.venv/lib/python3.14/site-packages/genefoundry_router/data/application-release-manifest.schema.json",
     "build/.venv/lib/python3.14/site-packages/genefoundry_router/data/container-release.schema.json",

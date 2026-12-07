@@ -20,6 +20,10 @@
   "data": {
     "mode": "none",
     "image_allowlist": [
+      "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/__init__.py",
+      "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/hintdataabc.py",
+      "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/hintdatacode.py",
+      "build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/hintdataerror.py",
       "build/.venv/lib/python3.14/site-packages/genefoundry_router/data/__init__.py",
       "build/.venv/lib/python3.14/site-packages/genefoundry_router/data/application-release-manifest.schema.json",
       "build/.venv/lib/python3.14/site-packages/genefoundry_router/data/container-release.schema.json",

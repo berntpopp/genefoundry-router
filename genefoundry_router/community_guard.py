@@ -48,7 +48,26 @@ quarantine = quarantine_backend
 
 # Response Envelope v1.2 removal set (C0 except tab/LF/CR, C1, zero-width, bidi) plus the
 # tag block and invisible marks of #398 (Federation Standard v1 §5.2).
-_REMOVE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f​-‍⁠﻿‪-‮⁦-⁩\U000e0000-\U000e007f‎‏؜­]")
+_REMOVE_TABLE: dict[int, None] = dict.fromkeys(
+    (
+        *range(0x00, 0x09),
+        0x0B,
+        0x0C,
+        *range(0x0E, 0x20),
+        *range(0x7F, 0xA0),
+        0x00AD,
+        0x061C,
+        *range(0x200B, 0x200E),
+        0x200E,
+        0x200F,
+        *range(0x202A, 0x202F),
+        0x2060,
+        *range(0x2066, 0x206A),
+        0xFEFF,
+        *range(0xE0000, 0xE0080),
+    ),
+    None,
+)
 _MESSAGES = {
     "upstream_error": ("The community backend returned an error.", False),
     "upstream_timeout": ("The community backend did not answer in time.", True),
@@ -70,7 +89,7 @@ def configure(settings: Any) -> None:
 
 def clean(text: str) -> str:
     """NFC, then the removal set (Response Envelope v1.2 order)."""
-    return _REMOVE.sub("", unicodedata.normalize("NFC", text))
+    return unicodedata.normalize("NFC", text).translate(_REMOVE_TABLE)
 
 
 def scrub(value: Any) -> Any:
