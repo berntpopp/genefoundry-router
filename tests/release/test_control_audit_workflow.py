@@ -11,8 +11,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/control-audit.yml"
 CHECKOUT_ACTION = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
-SETUP_UV_ACTION = "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2"
-APP_TOKEN_ACTION = "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510"  # noqa: S105 - action identifier
+SETUP_UV_ACTION = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
+APP_TOKEN_ACTION = "actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"  # noqa: S105 - action identifier
 UPLOAD_ACTION = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 SHELL_LEDGER = "$RUNNER_TEMP/container-controls.json"
 MAIN_REF = "refs/heads/main"
@@ -253,8 +253,8 @@ def test_workflow_has_no_long_lived_or_failure_suppressing_escape_hatches() -> N
 
 def test_reviewed_action_version_comments_match_pins() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert f"uses: {SETUP_UV_ACTION} # v10.3.3" in text
-    assert f"uses: {APP_TOKEN_ACTION} # v3.3.0" in text
+    assert f"uses: {SETUP_UV_ACTION} # v10.4.2" in text
+    assert f"uses: {APP_TOKEN_ACTION} # v3.4.0" in text
     assert f"uses: {UPLOAD_ACTION} # v7.0.2" in text
 
 
