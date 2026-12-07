@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: drift-${{ github.ref }}
@@ -18,6 +17,9 @@ jobs:
     # The SSH key is a production-only capability; never expose it to branches or forks.
     if: ${{ github.ref == 'refs/heads/main' && (vars.DRIFT_ENABLED == 'true' || github.event_name == 'workflow_dispatch') }}
     environment: drift-probe
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
