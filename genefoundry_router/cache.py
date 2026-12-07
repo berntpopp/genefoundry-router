@@ -49,6 +49,8 @@ DEFAULT_SLOW_BACKEND_TTLS: dict[str, int] = {
     "clinvar": 86400,
 }
 
+# Live health probes: a cached answer hides an outage or a recovery (autopvs1-link#202).
+_NEVER_CACHED_TOOLS = frozenset({"autopvs1_get_server_health", "vep_check_upstream_health"})
 _SYNTHETIC_TOOLS = frozenset({"search_tools", "call_tool", "call_tools_batch", "skill"})
 # 128 MiB logical cap -> ~11 MiB zstd L3 compressed RAM (vs ~75 MiB Python heap for 16 MiB before).
 DEFAULT_MAX_BYTES = 128 * 1024 * 1024
@@ -175,6 +177,8 @@ class ToolResponseCache:
 
     def get_ttl(self, tool_name: str) -> int | None:
         """Resolve the TTL for a tool by checking per-tool, per-backend, or defaults."""
+        if tool_name in _NEVER_CACHED_TOOLS:
+            return None
         if tool_name in self._tool_ttls:
             return self._tool_ttls[tool_name]
         ns = tool_name.split("_", 1)[0]
