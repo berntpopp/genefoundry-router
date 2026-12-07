@@ -47,18 +47,29 @@ REQUIRED_LABELS = {
     "org.genefoundry.research-use-only": "true",
     "org.genefoundry.data-policy": "code-only",
 }
-PACKAGED_CODE_ASSETS = tuple(
-    f"build/.venv/lib/python3.14/site-packages/genefoundry_router/data/{name}"
-    for name in (
-        "__init__.py",
-        "application-release-manifest.schema.json",
-        "container-release.schema.json",
-        "data-release-manifest.schema.json",
-        "fleet-baseline.json",
-        "fleet-provenance.json",
-        "image-content-policy-v1.json",
-        "tool-expansions.json",
-    )
+PACKAGED_CODE_ASSETS = (
+    *(
+        f"build/.venv/lib/python3.14/site-packages/beartype/_check/cls/hint/data/{name}"
+        for name in (
+            "__init__.py",
+            "hintdataabc.py",
+            "hintdatacode.py",
+            "hintdataerror.py",
+        )
+    ),
+    *(
+        f"build/.venv/lib/python3.14/site-packages/genefoundry_router/data/{name}"
+        for name in (
+            "__init__.py",
+            "application-release-manifest.schema.json",
+            "container-release.schema.json",
+            "data-release-manifest.schema.json",
+            "fleet-baseline.json",
+            "fleet-provenance.json",
+            "image-content-policy-v1.json",
+            "tool-expansions.json",
+        )
+    ),
 )
 TMPFS = "/tmp:rw,noexec,nosuid,size=64m,mode=1777"  # noqa: S108 - container mount
 
