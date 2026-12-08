@@ -672,15 +672,11 @@ def test_privileged_jobs_never_checkout_or_execute_leaf_code_or_containers() -> 
 def test_prepare_covers_new_recovery_collision_and_completed_states() -> None:
     prepare = _load(REUSABLE)["jobs"]["prepare"]
     assert "build_date" in prepare["outputs"]
-    step_names = {str(step.get("name", "")) for step in _steps(prepare)}
-    assert "Enforce fleet release controls before publication" in step_names
     text = _run_text(prepare)
     for token in (
         "build_required=true",
         "build_required=false",
         'git show -s --format=%cI "$source_sha"',
-        "require_compliant_controls",
-        "ci/container-controls.json",
         "source alias collision",
         "completed_release=true",
         "version alias collision",

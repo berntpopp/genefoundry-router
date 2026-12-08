@@ -158,26 +158,6 @@ jobs:
           test -n "${WAIVER//[[:space:]]/}"
           echo "deployed Compose overlay gate waived: $WAIVER"
 
-      - name: Enforce fleet release controls before publication
-        shell: bash
-        run: |
-          set -euo pipefail
-          uv run --project .container-release-tools python - <<'PY'
-          from pathlib import Path
-
-          from genefoundry_router.release.controls import (
-              expected_fleet_repositories,
-              load_control_ledger,
-              require_compliant_controls,
-          )
-
-          standard = Path(".container-release-tools")
-          require_compliant_controls(
-              load_control_ledger(standard / "ci/container-controls.json"),
-              expected_fleet_repositories(standard / "servers.yaml"),
-          )
-          PY
-
       - name: Resolve idempotent release state
         id: state
         shell: bash

@@ -4,6 +4,12 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.6] - 2026-12-08
+
+### Removed
+
+- **Retired static control-audit ledger (`ci/container-controls.json`, `controls.py`, `control-audit.yml`).** Removed ~4.4k LOC of static checked-in JSON ledger, failing daily GitHub App probe, and 90-day manual-attestation gate from `_container-release.yml` (closes #155, #280). Real supply-chain security stays enforced cryptographically at the trust boundary via SLSA Build Level 3 (reusable `_container-release.yml`, OIDC + Sigstore/Rekor `actions/attest-build-provenance`, deploy-time `gh attestation verify` + `TRUSTED_FLEET_RELEASE_REVISIONS`, Trivy + SBOM + OCI content policy, immutable digest pins, GitHub rulesets, and VPS runtime attestation).
+
 ## [0.16.5] - 2026-12-07
 
 ### Changed
