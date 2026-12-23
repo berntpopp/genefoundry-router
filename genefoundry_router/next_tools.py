@@ -9,7 +9,7 @@ MaveDB on missense variants, GenCC/PanelApp when ClinGen has no curation).
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from typing import Any
 
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
@@ -43,6 +43,14 @@ _SPLICE_TERMS = frozenset(
 )
 _MISSENSE_TERMS = frozenset({"missense_variant", "inframe_insertion", "inframe_deletion"})
 _VUS_MARKERS = ("uncertain", "vus", "conflicting")
+_BUILD_KEYS = ("genome_build", "assembly", "reference_genome", "dataset")
+_GRCH37 = frozenset({"grch37", "hg19", "gnomad_r2_1"})
+
+
+def _builds(node: Mapping[str, Any]) -> set[str]:
+    """Genome builds a dict states: ``GRCh37`` or anything else as ``GRCh38``."""
+    values = [v.lower() for k in _BUILD_KEYS if isinstance(v := node.get(k), str) and v]
+    return {"GRCh37" if v in _GRCH37 else "GRCh38" for v in values}
 
 
 def _extract_signals(payload: Any) -> dict[str, Any]:
@@ -53,6 +61,7 @@ def _extract_signals(payload: Any) -> dict[str, Any]:
         "gene": None,
         "variant_id": None,
         "somatic": False,
+        "builds": set(),
     }
 
     def _walk(node: Any, depth: int = 0) -> None:
@@ -65,6 +74,7 @@ def _extract_signals(payload: Any) -> dict[str, Any]:
         if not isinstance(node, dict) or node.get("kind") == "untrusted_text":
             return
 
+        signals["builds"] |= _builds(node)
         for k in ("most_severe_consequence", "major_consequence", "consequence"):
             v = node.get(k)
             if isinstance(v, str) and v:
@@ -129,8 +139,12 @@ def derive_next_tools(
     *,
     available_namespaces: Collection[str],
     pinned: Collection[str] = (),
+    arguments: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Derive up to 4 deterministic follow-up tool hints from ``payload``."""
+    """Derive up to 4 deterministic follow-up tool hints from ``payload``.
+
+    A hint keeps the genome build of the call (its ``arguments``, else the payload):
+    GRCh37 coordinates evaluated as GRCh38 are a different variant."""
     ns_set = set(available_namespaces)
     current_ns = tool_name.split("_", 1)[0]
     sig = _extract_signals(payload)
@@ -138,6 +152,8 @@ def derive_next_tools(
     clinsig_text = " ".join(sig["clinsig"])
     gene: str | None = sig["gene"]
     variant_id: str | None = sig["variant_id"]
+
+    is_grch37 = (_builds(arguments or {}) or sig["builds"]) == {"GRCh37"}
 
     is_vus = any(m in clinsig_text for m in _VUS_MARKERS)
     is_lof = bool(consequences & _LOF_TERMS)
@@ -161,7 +177,7 @@ def derive_next_tools(
             _add(
                 "autopvs1_get_variant_pvs1_data",
                 "Loss-of-function consequence detected; evaluate ACMG PVS1 strength.",
-                {"genome_build": "hg38", "variant_id": variant_id},
+                {"genome_build": "hg19" if is_grch37 else "hg38", "variant_id": variant_id},
             )
         if gene:
             _add(
@@ -174,7 +190,7 @@ def derive_next_tools(
         _add(
             "spliceai_predict_splicing",
             "Check cryptic or canonical splicing impact (SpliceAI delta scores).",
-            {"variant_id": variant_id},
+            {"variant_id": variant_id, **({"genome_build": "GRCh37"} if is_grch37 else {})},
         )
 
     if (is_missense or is_vus) and gene:
@@ -227,6 +243,7 @@ def stamp_next_tools(
     *,
     available_namespaces: Collection[str],
     pinned: Collection[str] = (),
+    arguments: Mapping[str, Any] | None = None,
 ) -> Any:
     """Attach ``_meta.next_tools`` to ``result`` when deterministic rules fire."""
     if isinstance(result, ToolResult) and isinstance(result.structured_content, dict):
@@ -238,6 +255,7 @@ def stamp_next_tools(
             sc,
             available_namespaces=available_namespaces,
             pinned=pinned,
+            arguments=arguments,
         )
         if not hints:
             return result
@@ -286,9 +304,11 @@ class NextToolsMiddleware(Middleware):
         if name in _SYNTHETIC:
             return result
         pinned = self._pinned() if callable(self._pinned) else self._pinned
+        arguments = getattr(context.message, "arguments", None)
         return stamp_next_tools(
             result,
             name,
             available_namespaces=self._namespaces,
             pinned=pinned,
+            arguments=arguments if isinstance(arguments, Mapping) else None,
         )

@@ -21,6 +21,7 @@ from mcp.types import TextContent
 
 _SYNTHETIC = frozenset({"search_tools", "call_tool", "call_tools_batch", "skill"})
 _MAX_SESSIONS = 1024
+_MAX_SESSION_TRANSCRIPTS = 512
 _MAX_SCAN_DEPTH = 6
 
 _BUILD_RE = re.compile(r"\b(GRCh37|GRCh38|hg19|hg38)\b", re.IGNORECASE)
@@ -69,8 +70,9 @@ def extract_builds_and_transcripts(
 
 @dataclass
 class _SessionState:
-    builds: dict[str, str] = field(default_factory=dict)  # canonical_build -> first_tool
-    transcripts: dict[str, tuple[str, str]] = field(default_factory=dict)  # base -> (full_id, tool)
+    build: tuple[str, str] | None = None  # (canonical_build, tool) of the last single-build call
+    # base -> (versioned ids, tool) of the last call that named it, least recent first
+    transcripts: dict[str, tuple[frozenset[str], str]] = field(default_factory=dict)
 
 
 class BuildDriftTracker:
@@ -101,45 +103,50 @@ class BuildDriftTracker:
             else:
                 self._sessions.move_to_end(session_id)
 
-            for b in sorted(builds):
-                for prev_b, prev_tool in state.builds.items():
-                    if prev_b != b:
-                        warnings.append(
-                            {
-                                "code": "genome_build_drift",
-                                "severity": "high",
-                                "previous": prev_b,
-                                "previous_tool": prev_tool,
-                                "current": b,
-                                "current_tool": tool_name,
-                                "message": (
-                                    f"Genome build drift detected: prior call ({prev_tool}) used {prev_b} "
-                                    f"while {tool_name} used {b}. Do not compare coordinates without liftover."
-                                ),
-                            }
-                        )
-                state.builds.setdefault(b, tool_name)
+            # One answer listing both builds (ClinVar) or several versions of a transcript is not
+            # drift; only a call sharing nothing with the previous single-build call is.
+            if len(builds) == 1:
+                (b,) = builds
+                if state.build is not None and state.build[0] != b:
+                    prev_b, prev_tool = state.build
+                    warnings.append(
+                        {
+                            "code": "genome_build_drift",
+                            "severity": "high",
+                            "previous": prev_b,
+                            "previous_tool": prev_tool,
+                            "current": b,
+                            "current_tool": tool_name,
+                            "message": (
+                                f"Genome build drift detected: prior call ({prev_tool}) used {prev_b} "
+                                f"while {tool_name} used {b}. Do not compare coordinates without liftover."
+                            ),
+                        }
+                    )
+                state.build = (b, tool_name)
 
             for base, versions in sorted(transcripts.items()):
-                for full_id in sorted(versions):
-                    prev = state.transcripts.get(base)
-                    if prev is not None and prev[0] != full_id:
-                        warnings.append(
-                            {
-                                "code": "transcript_version_drift",
-                                "severity": "high",
-                                "transcript_base": base,
-                                "previous": prev[0],
-                                "previous_tool": prev[1],
-                                "current": full_id,
-                                "current_tool": tool_name,
-                                "message": (
-                                    f"Transcript version drift detected for {base}: prior call ({prev[1]}) "
-                                    f"used {prev[0]} while {tool_name} used {full_id}."
-                                ),
-                            }
-                        )
-                    state.transcripts.setdefault(base, (full_id, tool_name))
+                prev = state.transcripts.pop(base, None)
+                if prev is not None and versions.isdisjoint(prev[0]):
+                    prev_id, full_id = max(prev[0]), max(versions)
+                    warnings.append(
+                        {
+                            "code": "transcript_version_drift",
+                            "severity": "high",
+                            "transcript_base": base,
+                            "previous": prev_id,
+                            "previous_tool": prev[1],
+                            "current": full_id,
+                            "current_tool": tool_name,
+                            "message": (
+                                f"Transcript version drift detected for {base}: prior call ({prev[1]}) "
+                                f"used {prev_id} while {tool_name} used {full_id}."
+                            ),
+                        }
+                    )
+                state.transcripts[base] = (frozenset(versions), tool_name)
+            while len(state.transcripts) > _MAX_SESSION_TRANSCRIPTS:
+                del state.transcripts[next(iter(state.transcripts))]
         return warnings
 
 

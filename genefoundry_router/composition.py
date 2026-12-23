@@ -24,6 +24,7 @@ from fastmcp.server.providers.proxy import (
 from fastmcp.tools import Tool
 
 from genefoundry_router import community_breaker, community_guard
+from genefoundry_router.cache_codec import clone_exception
 from genefoundry_router.egress import check_community_url, community_httpx_client_factory
 from genefoundry_router.observability import set_backend_up
 from genefoundry_router.registry import BackendDef
@@ -83,11 +84,13 @@ class RouterFastMCP(FastMCP):
             cache[name] = tool
         return tool
 
-    async def get_tool_by_hash(self, tool_hash: str, tool_name: str) -> Tool | None:
+    async def get_tool_by_hash(
+        self, tool_hash: str, tool_name: str, version: Any = None
+    ) -> Tool | None:
         # Hashed lookup resolves through get_tool() with an active identity filter; bypass cache.
         token = _request_tool_cache.set(None)
         try:
-            return await super().get_tool_by_hash(tool_hash, tool_name)
+            return await super().get_tool_by_hash(tool_hash, tool_name, version)
         finally:
             _request_tool_cache.reset(token)
 
@@ -97,6 +100,7 @@ _loop_transports: WeakKeyDictionary[asyncio.AbstractEventLoop, httpx2.AsyncHTTPT
 )
 _shared_upstream_transport: httpx2.AsyncHTTPTransport | None = None
 _client_pools: WeakSet[_UpstreamClientPool] = WeakSet()
+_closing: set[asyncio.Task[None]] = set()
 _MAX_POOLED_CLIENTS = 4
 _POOLED_CLIENT_IDLE_TTL = 120.0
 
@@ -160,7 +164,9 @@ class _UpstreamClientPool:
     @staticmethod
     def _schedule_close(client: _PooledProxyClient) -> None:
         with contextlib.suppress(RuntimeError):
-            asyncio.get_running_loop().create_task(client.release_base_hold())
+            task = asyncio.get_running_loop().create_task(client.release_base_hold())
+            _closing.add(task)  # the loop holds only a weak reference to a task
+            task.add_done_callback(_closing.discard)
 
     def release(self, client: _PooledProxyClient) -> bool:
         if len(self._idle) >= self._max_idle:
@@ -257,6 +263,7 @@ class CachedProxyProvider(ProxyProvider):
     ) -> None:
         super().__init__(client_factory, cache_ttl=cache_ttl)
         self._refresh_lock = asyncio.Lock()
+        self._last_failure: tuple[float, Exception] | None = None  # (finished at, error)
         self._backend = backend
 
     def _fresh_cached_tools(self) -> list[Tool] | None:
@@ -269,10 +276,14 @@ class CachedProxyProvider(ProxyProvider):
     async def _list_tools(self) -> Sequence[Tool]:
         if not force_tool_refresh.get() and (cached := self._fresh_cached_tools()) is not None:
             return cached
+        arrived = time.monotonic()
         async with self._refresh_lock:
             if not force_tool_refresh.get() and (cached := self._fresh_cached_tools()) is not None:
                 return cached
-            self._tools_cache = None
+            if self._last_failure is not None and self._last_failure[0] >= arrived:
+                # Queued behind a refresh that just failed: share its answer. Retrying one by
+                # one makes N waiters on a hung backend wait N upstream timeouts.
+                raise clone_exception(self._last_failure[1])
             community = self._backend is not None and self._backend.trust == "community"
             try:
                 if community:
@@ -280,6 +291,9 @@ class CachedProxyProvider(ProxyProvider):
                 else:
                     tools = await super()._list_tools()
             except Exception as exc:
+                # Cleared only now: a valid listing keeps serving while a refresh is in flight.
+                self._tools_cache = None
+                self._last_failure = (time.monotonic(), exc)
                 # Issue #266: a mid-life list failure silently dropped the backend's tools and
                 # call_tool said not_found; record it so the guard can say unavailable.
                 if self._backend is not None:

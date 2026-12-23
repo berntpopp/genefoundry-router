@@ -60,7 +60,7 @@ from genefoundry_router.search_expansion import (
     expansion_texts,
     stem_text,
 )
-from genefoundry_router.search_rerank import Reranker, build_reranker
+from genefoundry_router.search_rerank import MAX_QUERY_CHARS, Reranker, build_reranker
 from genefoundry_router.search_serialize import (
     call_example,
     serialize_tools_compact,
@@ -213,6 +213,7 @@ class CompactBM25SearchTransform(BM25SearchTransform):
     ) -> tuple[list[Tool], dict[str, float] | None, bool]:
         """Served hits, reranker scores (``None`` when the BM25 order stands), and whether
         the hits are a low-confidence fallback because the floor dropped every candidate."""
+        query = query[:MAX_QUERY_CHARS]  # scoring is O(query x catalog) on the event loop
         served = limit or self.served_results
         skills = self.skills if request_skills() else []  # X-GF-Skills: off (#368)
         names = {t.name for t in skills}

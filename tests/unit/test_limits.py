@@ -1,5 +1,8 @@
 """Inbound request limits: body-size cap (413) + per-client rate limit (429)."""
 
+from types import SimpleNamespace
+
+import pytest
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse, Response
@@ -9,6 +12,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 import genefoundry_router.limits as limits_mod
 from genefoundry_router.limits import RequestLimitMiddleware, _client_key
+
+
+@pytest.fixture(autouse=True)
+def _mid_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Freeze the limiter's clock: a run crossing a 60 s window edge resets the bucket."""
+    monkeypatch.setattr(limits_mod, "time", SimpleNamespace(monotonic=lambda: 1215.0))
 
 
 async def _noop_app(_scope, _receive, _send) -> None:

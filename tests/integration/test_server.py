@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
 from fastmcp import Client, FastMCP
 
@@ -92,7 +94,9 @@ def test_request_id_present_on_body_cap_rejection(gnomad_fake):
     assert resp.headers.get("X-Request-ID")
 
 
-def test_request_id_present_on_rate_limit_rejection(gnomad_fake):
+def test_request_id_present_on_rate_limit_rejection(gnomad_fake, monkeypatch):
+    # Mid-window: two calls across a 60 s window edge would both pass.
+    monkeypatch.setattr("genefoundry_router.limits.time", SimpleNamespace(monotonic=lambda: 1215.0))
     settings = RouterSettings(_env_file=None, GF_RATE_LIMIT_RPM=1)
     registry = [BackendDef(name="gnomad", url_env="X", namespace="gnomad")]
     app = build_app(settings, registry, proxy_targets={"gnomad": gnomad_fake})

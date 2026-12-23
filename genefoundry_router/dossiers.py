@@ -139,7 +139,7 @@ def make_dossier_tools(
         # even when the caller also sent ``X-GF-Detail: summary``.
         detail_token = set_detail_override("full")
         try:
-            canonical = raw
+            canonical = extract_canonical_variant(raw, None)
             resolved_section: Any = None
             gnomad_build_args: dict[str, Any] = (
                 {"dataset": "gnomad_r2_1"} if assembly == "GRCh37" else {}
@@ -225,7 +225,11 @@ def make_dossier_tools(
             },
         }
         next_hints = derive_next_tools(
-            "gf_variant_dossier", envelope, available_namespaces=ns, pinned=pinned
+            "gf_variant_dossier",
+            envelope,
+            available_namespaces=ns,
+            pinned=pinned,
+            arguments={"assembly": assembly},
         )
         if next_hints:
             envelope["_meta"]["next_tools"] = next_hints
