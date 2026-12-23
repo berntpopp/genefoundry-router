@@ -3,7 +3,7 @@ from fastmcp import Client
 from genefoundry_router.config import RouterSettings
 from genefoundry_router.server import build_app
 
-from .conftest import dev_registry, serve
+from .conftest import dev_registry, serve, stop
 
 
 async def test_search_and_call_over_the_wire(fleet):
@@ -33,4 +33,4 @@ async def test_search_and_call_over_the_wire(fleet):
             )
             assert "PKD1" in str(result.data)
     finally:
-        server.should_exit = True
+        stop(server)

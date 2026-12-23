@@ -23,6 +23,24 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+_threads: dict[int, threading.Thread] = {}
+
+
+def stop(server: uvicorn.Server) -> None:
+    """Stop a server from ``serve()`` and wait for its thread.
+
+    A daemon thread still logging at interpreter shutdown aborts Python (exit 134) after
+    every test has passed.
+    """
+    server.should_exit = True
+    thread = _threads.pop(id(server))
+    thread.join(timeout=5)
+    if thread.is_alive():  # a client kept its connection open; do not wait for it
+        server.force_exit = True
+        thread.join(timeout=5)
+    assert not thread.is_alive(), "e2e server thread did not stop"
+
+
 def serve(app: object) -> tuple[uvicorn.Server, str]:
     """Serve an ASGI app on a free port in a daemon thread; return (server, base_url).
 
@@ -34,7 +52,9 @@ def serve(app: object) -> tuple[uvicorn.Server, str]:
     port = _free_port()
     config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
     server = uvicorn.Server(config)
-    threading.Thread(target=server.run, daemon=True).start()
+    thread = threading.Thread(target=server.run, daemon=True)
+    _threads[id(server)] = thread
+    thread.start()
     deadline = time.monotonic() + 10
     while not server.started:
         if time.monotonic() > deadline:
@@ -69,5 +89,4 @@ def fleet() -> Iterator[tuple[Manifest, str]]:
     try:
         yield manifest, base_url
     finally:
-        server.should_exit = True
-        time.sleep(0.2)
+        stop(server)
