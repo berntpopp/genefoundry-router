@@ -49,6 +49,7 @@ from genefoundry_router.observability import (
     _OAUTH_REDACTED_MESSAGE,
     _OAUTH_SENSITIVE_MARKERS,
     OAUTH_PRIVACY_LOGGERS,
+    OAuthProxyPrivacyFilter,
     configure_logging,
     install_oauth_proxy_privacy_filter,
 )
@@ -219,3 +220,28 @@ def test_marker_templates_are_reachable_in_the_installed_fastmcp() -> None:
     sources = "\n".join(path.read_text(encoding="utf-8") for path in _oauth_module_paths())
     missing = [marker for marker in _OAUTH_SENSITIVE_MARKERS if marker not in sources]
     assert not missing, f"markers no longer present in the installed fastmcp: {missing}"
+
+
+@pytest.mark.parametrize(
+    ("template", "args"),
+    [
+        ("Rotated refresh token reused for client=%s (token_hash=%s); ended its grant", 2),
+        ("JTI mapping not found (token may have expired): jti=%s...", 1),
+        ("JTI cache at max capacity for client %s, possible attack", 1),
+        ("Workload grant refused by policy: issuer=%s subject=%s", 2),
+        ("Issued workload access token for subject=%s issuer=%s jti=%s", 3),
+        ("Rejected %s token: that grant is not configured (jti=%s)", 2),
+    ],
+)
+def test_identifier_lines_of_current_fastmcp_are_redacted(template: str, args: int) -> None:
+    record = logging.LogRecord(
+        "fastmcp.server.auth.oauth_proxy.proxy",
+        logging.WARNING,
+        __file__,
+        1,
+        template,
+        ("caller-secret",) * args,
+        None,
+    )
+    assert OAuthProxyPrivacyFilter().filter(record)
+    assert "caller-secret" not in record.getMessage()

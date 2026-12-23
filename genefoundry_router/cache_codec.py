@@ -20,13 +20,18 @@ from pathlib import Path
 from typing import Any
 
 import pydantic_core
+import structlog
 from fastmcp.tools.base import ToolResult
 from mcp.types import ContentBlock, TextContent
 from pydantic import TypeAdapter
 
+log = structlog.get_logger(__name__)
+
 _CONTENT_ADAPTER: TypeAdapter[list[ContentBlock]] = TypeAdapter(list[ContentBlock])
 _HEADER_STRUCT = struct.Struct(">I")
 _ZSTD_LEVEL = 3
+_WAL_MAX_BYTES = 512 * 1024 * 1024
+_WAL_PURGE_EVERY = 256  # puts between purges of expired rows
 
 
 def estimate_size(value: Any) -> int:
@@ -354,7 +359,11 @@ def decode_cached_value(blob: bytes, *, stale: bool = False) -> Any:
 class SqliteWalStore:
     """Optional L2 persistent SQLite WAL backing store for zstd cache blobs."""
 
-    def __init__(self, path: str | Path, *, stale_ttl: int = 0) -> None:
+    def __init__(
+        self, path: str | Path, *, stale_ttl: int = 0, max_bytes: int = _WAL_MAX_BYTES
+    ) -> None:
+        self._max_bytes = max_bytes
+        self._puts = 0
         self.path = Path(path)
         self._stale_ttl = max(0, int(stale_ttl))
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -376,10 +385,38 @@ class SqliteWalStore:
         )
         self._conn.execute("CREATE INDEX IF NOT EXISTS idx_tool_cache_ns ON tool_cache(namespace)")
         self._conn.execute(
-            "DELETE FROM tool_cache WHERE expires_at + ? <= ?",
-            (self._stale_ttl, time.time()),
+            "CREATE INDEX IF NOT EXISTS idx_tool_cache_exp ON tool_cache(expires_at)"
         )
+        self._purge()
         self._conn.commit()
+
+    def _purge(self) -> None:
+        """Drop rows past their stale window, then the oldest rows until under the byte cap."""
+        self._conn.execute(
+            "DELETE FROM tool_cache WHERE expires_at <= ?", (time.time() - self._stale_ttl,)
+        )
+        while self._used_bytes() > self._max_bytes:
+            deleted = self._conn.execute(
+                "DELETE FROM tool_cache WHERE cache_key IN "
+                "(SELECT cache_key FROM tool_cache ORDER BY expires_at LIMIT ?)",
+                (_WAL_PURGE_EVERY,),
+            ).rowcount
+            if deleted <= 0:
+                break
+
+    def _used_bytes(self) -> int:
+        """Bytes in live pages; freed pages are reused, so capping these caps the file."""
+        pages, free, size = (
+            int(self._conn.execute(f"PRAGMA {name}").fetchone()[0])
+            for name in ("page_count", "freelist_count", "page_size")
+        )
+        return (pages - free) * size
+
+    def _failed(self, op: str, exc: sqlite3.Error) -> None:
+        """A cache fault (disk full, locked, corrupt) is a miss, never a failed tool call."""
+        log.warning("tool_cache_wal_failed", op=op, error_type=type(exc).__name__)
+        with contextlib.suppress(sqlite3.Error):
+            self._conn.rollback()
 
     def get(
         self, key: str, *, allow_stale_until: float | None = None
@@ -390,25 +427,34 @@ class SqliteWalStore:
         (``allow_stale_until=None``) lookups so SWR fallback can still serve them if upstream
         subsequently fails. Rows past ``expires_at + stale_ttl`` are evicted.
         """
-        now = time.time()
         with self._lock:
-            row = self._conn.execute(
-                "SELECT payload, expires_at, tool_name, namespace, size_bytes "
-                "FROM tool_cache WHERE cache_key = ?",
-                (key,),
-            ).fetchone()
-            if row is None:
+            try:
+                return self._get(key, allow_stale_until)
+            except sqlite3.Error as exc:
+                self._failed("get", exc)
                 return None
-            payload, exp_wall, tool_name, ns, size_bytes = row
-            exp_f = float(exp_wall)
-            if now >= exp_f + self._stale_ttl:
-                self._conn.execute("DELETE FROM tool_cache WHERE cache_key = ?", (key,))
-                self._conn.commit()
-                return None
-            cutoff = allow_stale_until if allow_stale_until is not None else now
-            if cutoff >= exp_f:
-                return None
-            return (bytes(payload), exp_f, str(tool_name), str(ns), int(size_bytes))
+
+    def _get(
+        self, key: str, allow_stale_until: float | None
+    ) -> tuple[bytes, float, str, str, int] | None:
+        now = time.time()
+        row = self._conn.execute(
+            "SELECT payload, expires_at, tool_name, namespace, size_bytes "
+            "FROM tool_cache WHERE cache_key = ?",
+            (key,),
+        ).fetchone()
+        if row is None:
+            return None
+        payload, exp_wall, tool_name, ns, size_bytes = row
+        exp_f = float(exp_wall)
+        if now >= exp_f + self._stale_ttl:
+            self._conn.execute("DELETE FROM tool_cache WHERE cache_key = ?", (key,))
+            self._conn.commit()
+            return None
+        cutoff = allow_stale_until if allow_stale_until is not None else now
+        if cutoff >= exp_f:
+            return None
+        return (bytes(payload), exp_f, str(tool_name), str(ns), int(size_bytes))
 
     def put(
         self,
@@ -421,13 +467,19 @@ class SqliteWalStore:
         expires_at_wall: float,
     ) -> None:
         with self._lock:
-            self._conn.execute(
-                "INSERT OR REPLACE INTO tool_cache "
-                "(cache_key, tool_name, namespace, payload, size_bytes, created_at, expires_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (key, tool_name, namespace, payload, size_bytes, created_at, expires_at_wall),
-            )
-            self._conn.commit()
+            try:
+                self._conn.execute(
+                    "INSERT OR REPLACE INTO tool_cache "
+                    "(cache_key, tool_name, namespace, payload, size_bytes, created_at, expires_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (key, tool_name, namespace, payload, size_bytes, created_at, expires_at_wall),
+                )
+                self._puts += 1
+                if self._puts % _WAL_PURGE_EVERY == 0:
+                    self._purge()
+                self._conn.commit()
+            except sqlite3.Error as exc:
+                self._failed("put", exc)
 
     def delete_matching(
         self,
@@ -436,19 +488,26 @@ class SqliteWalStore:
         tool_name: str | None = None,
         namespace: str | None = None,
     ) -> int:
+        """Delete rows matching ANY given criterion, as the in-memory tier does."""
+        clauses: list[str] = []
+        params: list[str] = []
+        if key is not None:
+            clauses.append("cache_key = ?")
+            params.append(key)
+        if namespace is not None:
+            clauses.append("namespace = ?")
+            params.append(namespace)
+        if tool_name is not None:
+            escaped = tool_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            clauses.append("tool_name = ? OR tool_name LIKE ? ESCAPE '\\'")
+            params += [tool_name, f"%\\_{escaped}"]
+        if not clauses:
+            return 0
         with self._lock:
-            if key is not None:
-                cur = self._conn.execute("DELETE FROM tool_cache WHERE cache_key = ?", (key,))
-            elif namespace is not None:
-                cur = self._conn.execute("DELETE FROM tool_cache WHERE namespace = ?", (namespace,))
-            elif tool_name is not None:
-                escaped = tool_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-                cur = self._conn.execute(
-                    "DELETE FROM tool_cache WHERE tool_name = ? OR tool_name LIKE ? ESCAPE '\\'",
-                    (tool_name, f"%\\_{escaped}"),
-                )
-            else:
-                return 0
+            cur = self._conn.execute(
+                f"DELETE FROM tool_cache WHERE {' OR '.join(clauses)}",  # noqa: S608 - constants
+                params,
+            )
             self._conn.commit()
             return cur.rowcount
 

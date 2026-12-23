@@ -4,6 +4,23 @@ All notable changes to genefoundry-router are documented here.
 
 ## [Unreleased]
 
+## [0.16.7] - 2026-12-23
+
+### Fixed
+
+- **`search_tools` scores at most 2,000 query characters.** Scoring runs on the event loop and costs query length times catalog size: a 1 MB query blocked the whole router for about 11 s, and the body limit allows 4 MB.
+- **A hung backend no longer stalls every listing.** A forced refresh cleared the cached `tools/list` before it had a new one, and callers queued behind a failed refresh each retried it in turn (N callers waited N timeouts). The cached listing now serves until the refresh finishes, and queued callers share one failure.
+- **SQLite response cache.** A disk fault (full, locked, corrupt) turned a successful backend answer into an error; it is now a cache miss. Expired rows were purged only at startup, so the file grew without bound; they are now purged while running, with a 512 MiB cap. `invalidate` with several criteria left rows that the memory tier dropped.
+- **Stale-on-error no longer masks a definitive answer.** `not_found`, `invalid_input` and `ambiguous_query` are returned as they are, so a withdrawn record is not served from cache for another day. Outages still fall back to the stale copy.
+- **`_meta.next_tools` keeps the genome build.** A GRCh37 result suggested AutoPVS1 with `hg38` and SpliceAI without a build, i.e. a different variant.
+- **Build and transcript drift warnings.** One answer that lists both builds (ClinVar) or several versions of a transcript no longer reports drift against itself, and a switch is reported once instead of on every later call. Per-session transcript state is bounded.
+- **`gf_variant_dossier`** normalizes `chr17-…` and lowercase alleles before calling the backends.
+- Closing an idle upstream client keeps a reference to its task, so it cannot be garbage-collected half way.
+
+### Changed
+
+- **Dependency refresh (supersedes #458, #459).** `fastmcp 4.2.11`, `mcp 2.4.1`, `fastapi 0.168.4`, `starlette 1.11.2`, `uvicorn 0.58.0`, `filelock 4.7.0`, `ruff 0.17.8`, `mypy 2.5.0` and others; `codeql-action v4.39.7`. `RouterFastMCP.get_tool_by_hash` takes and forwards the `version` argument FastMCP 4.2.10 added. The OAuth log filter covers the reworded and new FastMCP messages that carry client, subject or token ids, and OAuth metadata lists `none` once now that the MCP SDK advertises it too.
+
 ## [0.16.6] - 2026-12-08
 
 ### Removed

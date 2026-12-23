@@ -34,6 +34,11 @@ from genefoundry_router.cache_codec import stamp_cached_hit as _stamp_cached_hit
 from genefoundry_router.observability import TOOL_CACHE_HITS, TOOL_CACHE_MISSES
 from genefoundry_router.pinned_mode import PinnedMode, request_mode
 from genefoundry_router.registry import BackendDef
+from genefoundry_router.tool_error_taxonomy import (
+    UNCLASSIFIED_ERROR_CODE,
+    error_code,
+    result_error_code,
+)
 
 log = structlog.get_logger(__name__)
 
@@ -55,6 +60,8 @@ _SYNTHETIC_TOOLS = frozenset({"search_tools", "call_tool", "call_tools_batch", "
 # 128 MiB logical cap -> ~11 MiB zstd L3 compressed RAM (vs ~75 MiB Python heap for 16 MiB before).
 DEFAULT_MAX_BYTES = 128 * 1024 * 1024
 DEFAULT_STALE_TTL = 0
+# The backend answered: a withdrawn record must not live on as a stale hit.
+_DEFINITIVE_CODES = frozenset({"not_found", "invalid_input", "ambiguous_query"})
 __all__ = [
     "DEFAULT_MAX_BYTES",
     "DEFAULT_SLOW_BACKEND_TTLS",
@@ -434,6 +441,17 @@ def _extract_result_data_version(result: Any) -> str | None:
     return None
 
 
+def _is_definitive(result: Any) -> bool:
+    """True when an error result is the backend's own answer, not an outage (code in the
+    structured payload, or in the text block when there is none)."""
+    code = result_error_code(result)
+    if code == UNCLASSIFIED_ERROR_CODE:
+        content = getattr(result, "content", None)
+        text = getattr(content[0], "text", None) if isinstance(content, list) and content else None
+        code = error_code(ValueError(text)) if isinstance(text, str) else code
+    return code in _DEFINITIVE_CODES
+
+
 class ToolResponseCacheMiddleware(Middleware):
     """FastMCP Middleware hooking tool invocations for response caching + singleflight."""
 
@@ -492,7 +510,11 @@ class ToolResponseCacheMiddleware(Middleware):
                 result = await call_next(context)
                 # Keep synchronous (no await) through finally so no late waiter slips in uncloned.
                 if is_error_response(result):
-                    stale = self.cache._get_by_key(key, name, allow_stale=True)
+                    stale = (
+                        None
+                        if _is_definitive(result)
+                        else self.cache._get_by_key(key, name, allow_stale=True)
+                    )
                     if stale is not None:
                         if flight.waiters > 0:
                             flight.shared_result = _clone_result(stale)
@@ -511,7 +533,11 @@ class ToolResponseCacheMiddleware(Middleware):
                         flight.shared_result = _clone_result(result)
                 return result
             except Exception as exc:
-                stale = self.cache._get_by_key(key, name, allow_stale=True)
+                stale = (
+                    None
+                    if error_code(exc) in _DEFINITIVE_CODES
+                    else self.cache._get_by_key(key, name, allow_stale=True)
+                )
                 if stale is not None:
                     log.warning("tool_cache_swr_fallback", tool=name, error_type=type(exc).__name__)
                     if flight.waiters > 0:

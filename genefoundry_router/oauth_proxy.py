@@ -541,7 +541,7 @@ class GeneFoundryOAuthProxy(OAuthProxy):
             metadata.client_id_metadata_document_supported = True
             existing = metadata.token_endpoint_auth_methods_supported or []
             metadata.token_endpoint_auth_methods_supported = [
-                *existing,
+                *(method for method in existing if method != "none"),  # the SDK adds it too
                 "private_key_jwt",
                 "none",
             ]

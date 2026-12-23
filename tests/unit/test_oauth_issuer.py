@@ -252,6 +252,20 @@ def test_proxy_metadata_does_not_advertise_cimd_when_cimd_is_disabled() -> None:
     assert metadata["token_endpoint_auth_methods_supported"] == [
         "client_secret_post",
         "client_secret_basic",
+        "none",
+    ]
+
+
+def test_proxy_metadata_lists_each_auth_method_once_with_cimd() -> None:
+    client = TestClient(Starlette(routes=_proxy(enable_cimd=True).get_routes("")))
+
+    metadata = client.get("/.well-known/oauth-authorization-server").json()
+
+    assert metadata["token_endpoint_auth_methods_supported"] == [
+        "client_secret_post",
+        "client_secret_basic",
+        "private_key_jwt",
+        "none",
     ]
 
 
