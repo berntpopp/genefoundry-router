@@ -1,6 +1,7 @@
 """Per-account rate limit, keyed on the VERIFIED access token (post-auth layer)."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
@@ -11,6 +12,7 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
+import genefoundry_router.limits as limits_mod
 from genefoundry_router.config import RouterSettings
 from genefoundry_router.limits import (
     AccountRateLimitMiddleware,
@@ -24,6 +26,12 @@ _TOKENS = {
     "tok-bench": {"client_id": "gfbench", "sub": "svc-uuid-1"},
     "tok-owner": {"client_id": "claude", "sub": "owner"},
 }
+
+
+@pytest.fixture(autouse=True)
+def _mid_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Freeze the limiter's clock: a run crossing a 60 s window edge resets the bucket."""
+    monkeypatch.setattr(limits_mod, "time", SimpleNamespace(monotonic=lambda: 1215.0))
 
 
 def _client(rpm: int = 2, overrides: dict | None = None) -> TestClient:
