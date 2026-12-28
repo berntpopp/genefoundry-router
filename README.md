@@ -5,7 +5,7 @@
 [![Security](https://github.com/berntpopp/genefoundry-router/actions/workflows/security.yml/badge.svg)](https://github.com/berntpopp/genefoundry-router/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A thin **FastMCP 3.x aggregator** that federates the GeneFoundry `*-link` MCP fleet behind a
+A thin **FastMCP 4.x aggregator** that federates the GeneFoundry `*-link` MCP fleet behind a
 single Streamable-HTTP endpoint. A host adds **one** server — `genefoundry` — and gets every
 biomedical backend with collision-free `<namespace>_<tool>` naming and search-based discovery.
 
@@ -15,7 +15,7 @@ biomedical backend with collision-free `<namespace>_<tool>` naming and search-ba
 
 ## Why
 
-An MCP host that mounted all 21 backends directly would face a wall of several hundred
+An MCP host that mounted every backend directly would face a wall of several hundred
 tools — more than a model can reason over, and a guarantee of name collisions. The router
 collapses that into one endpoint and replaces the flat catalog with a **search surface**, so
 a model finds the right tool by intent instead of by scrolling.

@@ -113,3 +113,13 @@ servers:
     assert "| `acme` | Example domain | Acme DB | Acme Lab | 30 days |" in block
     assert "acme" not in gen.render()  # the core table never lists community entries
     assert "No community backends are admitted." in gen.render_community()
+
+
+def test_readme_prose_matches_fastmcp_major_and_omits_stale_backend_count() -> None:
+    # #390: keep FastMCP major in sync with pyproject.toml and avoid hardcoded backend counts.
+    readme = README.read_text(encoding="utf-8")
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    major = re.search(r'"fastmcp>=(\d+)\.', pyproject)
+    assert major, "expected fastmcp>=<major>. pin in pyproject.toml"
+    assert f"FastMCP {major.group(1)}.x" in readme
+    assert "all 21 backends" not in readme

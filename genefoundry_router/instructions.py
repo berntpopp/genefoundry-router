@@ -98,7 +98,7 @@ def build_instructions(
     return f"""\
 genefoundry is a META-ROUTER (a gateway), not a data server. It federates the \
 GeneFoundry "-link" fleet — {breadth} — behind ONE MCP endpoint and exposes a \
-SEARCH SURFACE instead of listing its whole ~200-tool catalog at once.{skills_line(skills)}\
+SEARCH SURFACE instead of listing its whole federated catalog at once.{skills_line(skills)}\
 {_community_line(registry)}
 
 WHAT IS LISTED vs WHAT EXISTS. {listing} \

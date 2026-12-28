@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "genefoundry-router"
 version = "0.16.7"
-description = "A thin FastMCP 3.x aggregator federating the GeneFoundry -link MCP fleet behind one endpoint."
+description = "A thin FastMCP 4.x aggregator federating the GeneFoundry -link MCP fleet behind one endpoint."
 readme = "README.md"
 authors = [{ name = "Bernt Popp" }]
 license = { text = "MIT" }
