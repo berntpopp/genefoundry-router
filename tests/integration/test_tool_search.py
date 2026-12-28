@@ -167,7 +167,7 @@ async def test_call_tool_params_say_exact_name_not_search(gnomad_fake):
     apply_tool_search(server, settings)
     async with Client(server) as client:
         tool = next(t for t in await client.list_tools() if t.name == "call_tool")
-    props = tool.inputSchema["properties"]
+    props = tool.input_schema["properties"]
     assert "Not a search" in props["name"]["description"]
     assert "search_tools" in props["name"]["description"]
     assert '"query": "BRCA1"' in props["arguments"]["description"]

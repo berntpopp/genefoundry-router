@@ -138,3 +138,8 @@ def test_first_paragraph_names_every_served_skill_and_its_call() -> None:
 def test_no_skills_no_skills_line() -> None:
     assert "WORKFLOW SKILLS" not in build_instructions(_registry())
     assert "germline" not in build_instructions(_registry())
+
+
+def test_instructions_do_not_hardcode_stale_catalog_size() -> None:
+    # #390: catalog size grows as backends join; do not hardcode an obsolete count.
+    assert "~200-tool" not in build_instructions(_registry())
